@@ -1,0 +1,569 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/valorant-vod-coach/review.schema.json",
+  "title": "Evidence-governed VALORANT VOD review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "review_id",
+    "title",
+    "language",
+    "report_profile",
+    "generated_at",
+    "source",
+    "method",
+    "coverage_summary",
+    "round_ledger",
+    "candidate_events",
+    "review_set",
+    "evidence_windows",
+    "evidence_boundaries",
+    "executive_summary",
+    "strengths",
+    "patterns",
+    "training_tasks",
+    "events",
+    "communications",
+    "rubric_summary",
+    "score_progression",
+    "unresolved_questions",
+    "evidence_index",
+    "reproducibility"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "review_id": { "$ref": "#/$defs/id" },
+    "title": { "$ref": "#/$defs/nonEmpty" },
+    "language": { "const": "zh-CN" },
+    "report_profile": { "enum": ["daily-review", "deep-dive"] },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "source": { "$ref": "#/$defs/source" },
+    "method": { "$ref": "#/$defs/method" },
+    "coverage_summary": { "$ref": "#/$defs/coverageSummary" },
+    "round_ledger": { "type": "array", "items": { "$ref": "#/$defs/roundLedgerItem" } },
+    "candidate_events": { "type": "array", "items": { "$ref": "#/$defs/candidateEvent" } },
+    "review_set": { "$ref": "#/$defs/reviewSet" },
+    "evidence_windows": { "type": "array", "items": { "$ref": "#/$defs/evidenceWindow" } },
+    "evidence_boundaries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/boundary" }
+    },
+    "executive_summary": { "$ref": "#/$defs/executiveSummary" },
+    "strengths": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/strength" }
+    },
+    "patterns": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/pattern" }
+    },
+    "training_tasks": {
+      "type": "array",
+      "maxItems": 2,
+      "items": { "$ref": "#/$defs/trainingTask" }
+    },
+    "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+    "communications": { "type": "array", "items": { "$ref": "#/$defs/communicationChain" } },
+    "speaker_identity": { "$ref": "#/$defs/speakerIdentity" },
+    "rubric_summary": { "$ref": "#/$defs/rubricSummary" },
+    "score_progression": { "type": "array", "items": { "$ref": "#/$defs/scorePoint" } },
+    "unresolved_questions": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" } },
+    "evidence_index": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/evidence" }
+    },
+    "reproducibility": { "$ref": "#/$defs/reproducibility" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "report_profile": { "const": "daily-review" } } },
+      "then": {
+        "properties": {
+          "events": { "minItems": 6, "maxItems": 12 },
+          "training_tasks": { "minItems": 2, "maxItems": 2 }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "claimStatus": { "enum": ["OBSERVED", "INFERRED", "UNVERIFIED"] },
+    "coverageStatus": { "enum": ["ASSESSED", "PARTIALLY_ASSESSED", "NOT_ASSESSED"] },
+    "confidence": { "enum": ["HIGH", "MEDIUM", "LOW", "NOT_APPLICABLE"] },
+    "quality": { "enum": ["POSITIVE", "MIXED", "NEGATIVE", "UNRATED"] },
+    "evidenceRefs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "uniqueItems": true
+    },
+    "timeSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_ms", "key_ms", "end_ms"],
+      "properties": {
+        "start_ms": { "type": "integer", "minimum": 0 },
+        "key_ms": { "type": "integer", "minimum": 0 },
+        "end_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vod_id", "source_path", "file_name", "duration_ms", "perspective", "recording_type", "video", "audio"],
+      "properties": {
+        "vod_id": { "$ref": "#/$defs/id" },
+        "source_path": { "$ref": "#/$defs/nonEmpty" },
+        "file_name": { "$ref": "#/$defs/nonEmpty" },
+        "duration_ms": { "type": "integer", "minimum": 1 },
+        "perspective": { "const": "FIRST_PERSON" },
+        "recording_type": { "enum": ["FULL_MATCH", "EDITED", "UNKNOWN"] },
+        "video": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height", "fps_num", "fps_den"],
+          "properties": {
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "fps_num": { "type": "integer", "minimum": 1 },
+            "fps_den": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "audio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "stream_count", "track_mapping_status", "speaker_attribution"],
+          "properties": {
+            "mode": { "enum": ["SINGLE_MIXED", "MULTI_TRACK", "NO_AUDIO"] },
+            "stream_count": { "type": "integer", "minimum": 0 },
+            "track_mapping_status": { "enum": ["CONFIRMED_MIX", "CONFIRMED_SEPARATE", "UNVERIFIED"] },
+            "speaker_attribution": { "enum": ["UNKNOWN", "MANUAL_CONFIRMED", "SEPARATE_TRACK"] }
+          }
+        }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coarse_interval_ms", "dense_window_fps", "native_fps_mechanics_used", "window_pre_ms", "window_post_ms", "notes"],
+      "properties": {
+        "coarse_interval_ms": { "type": "integer", "minimum": 1 },
+        "dense_window_fps": { "type": "number", "exclusiveMinimum": 0 },
+        "native_fps_mechanics_used": { "type": "boolean" },
+        "window_pre_ms": { "type": "integer", "minimum": 0 },
+        "window_post_ms": { "type": "integer", "minimum": 0 },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" } }
+      }
+    },
+    "coverageSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage_status",
+        "coarse_expected_nodes",
+        "coarse_observed_nodes",
+        "candidate_event_count",
+        "review_set_count",
+        "evidence_window_count",
+        "event_card_count",
+        "assessed_round_count",
+        "not_assessed_round_count",
+        "notes"
+      ],
+      "properties": {
+        "coverage_status": { "$ref": "#/$defs/coverageStatus" },
+        "coarse_expected_nodes": { "type": "integer", "minimum": 0 },
+        "coarse_observed_nodes": { "type": "integer", "minimum": 0 },
+        "candidate_event_count": { "type": "integer", "minimum": 0 },
+        "review_set_count": { "type": "integer", "minimum": 0 },
+        "evidence_window_count": { "type": "integer", "minimum": 0 },
+        "event_card_count": { "type": "integer", "minimum": 0 },
+        "assessed_round_count": { "type": "integer", "minimum": 0 },
+        "not_assessed_round_count": { "type": "integer", "minimum": 0 },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" } }
+      }
+    },
+    "roundLedgerItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["round_id", "round_number", "side", "time", "outcome", "coverage_status", "evidence_refs", "notes"],
+      "properties": {
+        "round_id": { "$ref": "#/$defs/id" },
+        "round_number": { "type": ["integer", "null"], "minimum": 1 },
+        "side": { "enum": ["ATTACK", "DEFENSE", "UNKNOWN"] },
+        "time": { "$ref": "#/$defs/timeSpan" },
+        "outcome": { "enum": ["WIN", "LOSS", "DRAW", "UNKNOWN"] },
+        "coverage_status": { "$ref": "#/$defs/coverageStatus" },
+        "evidence_refs": { "$ref": "#/$defs/evidenceRefs" },
+        "notes": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "candidateEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_id", "round_ref", "time", "trigger_types", "trigger_evidence_refs", "selection_status", "selection_reason"],
+      "properties": {
+        "candidate_id": { "$ref": "#/$defs/id" },
+        "round_ref": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+        "time": { "$ref": "#/$defs/timeSpan" },
+        "trigger_types": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["MANUAL", "HUD_CHANGE", "SCORE_CHANGE", "KILL_FEED", "DEATH", "AUDIO_PEAK", "SCENE_CHANGE", "ROUND_BOUNDARY", "OTHER"] },
+          "uniqueItems": true
+        },
+        "trigger_evidence_refs": { "$ref": "#/$defs/evidenceRefs" },
+        "selection_status": { "enum": ["SELECTED", "EXCLUDED", "DEFERRED"] },
+        "selection_reason": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "reviewSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review_set_id", "selection_policy", "coverage_status", "selected_candidate_refs", "excluded_candidate_refs", "deferred_candidate_refs", "frozen_config_fingerprint"],
+      "properties": {
+        "review_set_id": { "$ref": "#/$defs/id" },
+        "selection_policy": { "$ref": "#/$defs/nonEmpty" },
+        "coverage_status": { "$ref": "#/$defs/coverageStatus" },
+        "selected_candidate_refs": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "excluded_candidate_refs": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "deferred_candidate_refs": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "frozen_config_fingerprint": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "evidenceWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["window_id", "vod_id", "candidate_ref", "round_ref", "time", "purpose", "coverage_status", "sampling", "evidence_refs", "notes"],
+      "properties": {
+        "window_id": { "$ref": "#/$defs/id" },
+        "vod_id": { "$ref": "#/$defs/id" },
+        "candidate_ref": { "$ref": "#/$defs/id" },
+        "round_ref": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+        "time": { "$ref": "#/$defs/timeSpan" },
+        "purpose": { "enum": ["CONTEXT", "MECHANICS", "COMMUNICATION", "SCORE_ROUND", "OTHER"] },
+        "coverage_status": { "$ref": "#/$defs/coverageStatus" },
+        "sampling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "fps"],
+          "properties": {
+            "mode": { "enum": ["COARSE", "DENSE", "NATIVE_FRAMES", "AUDIO_ONLY", "METADATA"] },
+            "fps": { "type": ["number", "null"], "exclusiveMinimum": 0 }
+          }
+        },
+        "evidence_refs": { "$ref": "#/$defs/evidenceRefs" },
+        "notes": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "status", "detail"],
+      "properties": {
+        "code": { "$ref": "#/$defs/id" },
+        "status": { "$ref": "#/$defs/claimStatus" },
+        "detail": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "executiveSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "main_takeaway", "evidence_refs"],
+      "properties": {
+        "outcome": { "$ref": "#/$defs/nonEmpty" },
+        "main_takeaway": { "$ref": "#/$defs/nonEmpty" },
+        "evidence_refs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "strength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strength_id", "title", "status", "confidence", "summary", "evidence_refs", "alternative_explanation"],
+      "properties": {
+        "strength_id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/nonEmpty" },
+        "status": { "enum": ["OBSERVED", "INFERRED"] },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "summary": { "$ref": "#/$defs/nonEmpty" },
+        "evidence_refs": { "$ref": "#/$defs/evidenceRefs" },
+        "alternative_explanation": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "pattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pattern_id", "rank", "priority", "title", "status", "confidence", "summary",
+        "opportunity_definition", "opportunity_refs", "support_refs", "counterexample_refs",
+        "counterexample_search", "evidence_refs", "why_it_matters", "alternative_explanation", "next_action"
+      ],
+      "properties": {
+        "pattern_id": { "$ref": "#/$defs/id" },
+        "rank": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "priority": { "enum": ["P1", "P2", "P3"] },
+        "title": { "$ref": "#/$defs/nonEmpty" },
+        "status": { "enum": ["INFERRED", "UNVERIFIED"] },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "summary": { "$ref": "#/$defs/nonEmpty" },
+        "opportunity_definition": { "$ref": "#/$defs/nonEmpty" },
+        "opportunity_refs": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "support_refs": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "counterexample_refs": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "counterexample_search": { "$ref": "#/$defs/nonEmpty" },
+        "evidence_refs": { "$ref": "#/$defs/evidenceRefs" },
+        "why_it_matters": { "$ref": "#/$defs/nonEmpty" },
+        "alternative_explanation": { "$ref": "#/$defs/nonEmpty" },
+        "next_action": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "trainingTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "rank", "title", "linked_pattern_ids", "linked_event_ids", "objective", "procedure", "success_metric", "dosage", "stop_or_upgrade_rule"],
+      "properties": {
+        "task_id": { "$ref": "#/$defs/id" },
+        "rank": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "title": { "$ref": "#/$defs/nonEmpty" },
+        "linked_pattern_ids": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "linked_event_ids": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "objective": { "$ref": "#/$defs/nonEmpty" },
+        "procedure": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "success_metric": { "$ref": "#/$defs/nonEmpty" },
+        "dosage": { "$ref": "#/$defs/nonEmpty" },
+        "stop_or_upgrade_rule": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id", "vod_id", "candidate_ref", "window_refs", "title", "round_ref", "round_number", "time", "lane",
+        "claim_status", "confidence", "mechanics_basis", "observation", "interpretation",
+        "alternative_explanation", "counterfactual_or_next_action", "decision_quality",
+        "execution_quality", "outcome", "evidence_refs"
+      ],
+      "properties": {
+        "event_id": { "$ref": "#/$defs/id" },
+        "vod_id": { "$ref": "#/$defs/id" },
+        "candidate_ref": { "$ref": "#/$defs/id" },
+        "window_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "title": { "$ref": "#/$defs/nonEmpty" },
+        "round_ref": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+        "round_number": { "type": ["integer", "null"], "minimum": 1 },
+        "time": { "$ref": "#/$defs/timeSpan" },
+        "lane": {
+          "enum": [
+            "ENGAGEMENT_GEOMETRY", "CROSSHAIR_PREPLACEMENT", "FIRE_DISCIPLINE", "POST_KILL_RESET",
+            "TARGET_SERIALIZATION", "TRADE_NETWORK", "HEALTH_RESOURCE_MANAGEMENT", "INFORMATION",
+            "COMMS_CHAIN", "DECISION_MACRO", "ABILITY_RESOURCE", "TECHNICAL"
+          ]
+        },
+        "claim_status": { "$ref": "#/$defs/claimStatus" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "mechanics_basis": { "enum": ["NATIVE_FRAMES", "INPUT_TELEMETRY", "COARSE_ONLY", "NOT_APPLICABLE"] },
+        "observation": { "$ref": "#/$defs/nonEmpty" },
+        "interpretation": { "$ref": "#/$defs/nonEmpty" },
+        "alternative_explanation": { "$ref": "#/$defs/nonEmpty" },
+        "counterfactual_or_next_action": { "$ref": "#/$defs/nonEmpty" },
+        "decision_quality": { "$ref": "#/$defs/quality" },
+        "execution_quality": { "$ref": "#/$defs/quality" },
+        "outcome": { "$ref": "#/$defs/quality" },
+        "evidence_refs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "communicationStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "at_ms", "description", "evidence_refs"],
+      "properties": {
+        "status": { "$ref": "#/$defs/claimStatus" },
+        "at_ms": { "type": ["integer", "null"], "minimum": 0 },
+        "description": { "$ref": "#/$defs/nonEmpty" },
+        "evidence_refs": { "$ref": "#/$defs/evidenceRefs" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "OBSERVED" } } },
+          "then": {
+            "properties": {
+              "at_ms": { "type": "integer" },
+              "evidence_refs": { "minItems": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "communicationChain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chain_id", "event_id", "information", "call", "response", "speaker_label", "speaker_attribution_basis", "assessment", "claim_status", "confidence", "alternative_explanation"],
+      "properties": {
+        "chain_id": { "$ref": "#/$defs/id" },
+        "event_id": { "$ref": "#/$defs/id" },
+        "information": { "$ref": "#/$defs/communicationStage" },
+        "call": { "$ref": "#/$defs/communicationStage" },
+        "response": { "$ref": "#/$defs/communicationStage" },
+        "speaker_label": { "$ref": "#/$defs/nonEmpty" },
+        "speaker_attribution_basis": { "enum": ["UNKNOWN", "MANUAL_USER_CONFIRMATION", "INFERRED_FROM_USER_ANCHOR", "SEPARATE_TRACK"] },
+        "speaker_identity_ref": { "$ref": "#/$defs/id" },
+        "assessment": { "$ref": "#/$defs/nonEmpty" },
+        "claim_status": { "enum": ["INFERRED", "UNVERIFIED"] },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "alternative_explanation": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "speakerIdentity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "match_id", "participants", "anchors", "policies", "assignments"],
+      "properties": {
+        "schema_version": { "const": "valorant-speaker-identity.v1" },
+        "match_id": { "$ref": "#/$defs/id" },
+        "participants": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+        "anchors": { "type": "array", "items": { "$ref": "#/$defs/speakerAnchor" } },
+        "policies": { "type": "array", "items": { "$ref": "#/$defs/speakerPolicy" } },
+        "assignments": { "type": "array", "items": { "$ref": "#/$defs/speakerAssignment" } }
+      }
+    },
+    "speakerAnchor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["anchor_id", "participant_id", "match_id", "evidence_ref", "scope", "active", "clean_single_speaker"],
+      "properties": {
+        "anchor_id": { "$ref": "#/$defs/id" }, "participant_id": { "$ref": "#/$defs/id" },
+        "match_id": { "$ref": "#/$defs/id" }, "evidence_ref": { "$ref": "#/$defs/id" },
+        "scope": { "enum": ["THIS_SEGMENT", "THIS_MATCH_SIMILAR_SPEECH"] },
+        "active": { "type": "boolean" }, "clean_single_speaker": { "type": "boolean" }
+      }
+    },
+    "speakerPolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy_id", "version", "model_id", "config_fingerprint", "acceptance_status", "validation_evidence_refs"],
+      "properties": {
+        "policy_id": { "$ref": "#/$defs/id" }, "version": { "$ref": "#/$defs/nonEmpty" },
+        "model_id": { "$ref": "#/$defs/nonEmpty" }, "config_fingerprint": { "$ref": "#/$defs/nonEmpty" },
+        "acceptance_status": { "enum": ["UNVALIDATED", "VALIDATED", "REJECTED"] },
+        "validation_evidence_refs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "speakerAssignment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["assignment_id", "segment_id", "participant_id", "match_id", "identity_state", "human_confirmed_this_segment", "segment_evidence_ref", "anchor_refs", "policy_ref", "model_id", "config_fingerprint", "overlap", "source_type"],
+      "properties": {
+        "assignment_id": { "$ref": "#/$defs/id" }, "segment_id": { "$ref": "#/$defs/id" },
+        "participant_id": { "type": ["string", "null"] }, "match_id": { "$ref": "#/$defs/id" },
+        "identity_state": { "enum": ["MANUAL_USER_CONFIRMATION", "INFERRED_FROM_USER_ANCHOR", "CANDIDATE_FROM_ENROLLED_REFERENCE", "UNKNOWN", "CONFLICT"] },
+        "human_confirmed_this_segment": { "type": "boolean" }, "segment_evidence_ref": { "$ref": "#/$defs/id" },
+        "anchor_refs": { "$ref": "#/$defs/evidenceRefs" }, "policy_ref": { "type": ["string", "null"] },
+        "model_id": { "type": ["string", "null"] }, "config_fingerprint": { "type": ["string", "null"] },
+        "overlap": { "type": "boolean" }, "source_type": { "enum": ["HUMAN_SPEECH", "GAME_VOICE", "OTHER", "UNKNOWN"] }
+      }
+    },
+    "rubricItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coverage_status", "rating", "summary", "evidence_refs"],
+      "properties": {
+        "coverage_status": { "$ref": "#/$defs/coverageStatus" },
+        "rating": { "enum": ["STRENGTH", "MIXED", "PRIORITY", "INSUFFICIENT_EVIDENCE"] },
+        "summary": { "$ref": "#/$defs/nonEmpty" },
+        "evidence_refs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "rubricSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engagement_geometry", "crosshair_preplacement", "fire_discipline", "post_kill_reset", "target_serialization", "trade_network", "health_resource_management"],
+      "properties": {
+        "engagement_geometry": { "$ref": "#/$defs/rubricItem" },
+        "crosshair_preplacement": { "$ref": "#/$defs/rubricItem" },
+        "fire_discipline": { "$ref": "#/$defs/rubricItem" },
+        "post_kill_reset": { "$ref": "#/$defs/rubricItem" },
+        "target_serialization": { "$ref": "#/$defs/rubricItem" },
+        "trade_network": { "$ref": "#/$defs/rubricItem" },
+        "health_resource_management": { "$ref": "#/$defs/rubricItem" }
+      }
+    },
+    "scorePoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at_ms", "round_ref", "ally_score", "enemy_score", "status", "evidence_refs"],
+      "properties": {
+        "at_ms": { "type": "integer", "minimum": 0 },
+        "round_ref": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+        "ally_score": { "type": ["integer", "null"], "minimum": 0 },
+        "enemy_score": { "type": ["integer", "null"], "minimum": 0 },
+        "status": { "$ref": "#/$defs/claimStatus" },
+        "evidence_refs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "vod_id", "round_ref", "kind", "source_time", "stream_index", "artifact", "description", "integrity_status", "sha256"],
+      "properties": {
+        "evidence_id": { "$ref": "#/$defs/id" },
+        "vod_id": { "$ref": "#/$defs/id" },
+        "round_ref": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+        "kind": { "enum": ["VIDEO_WINDOW", "FRAME", "AUDIO_SEGMENT", "TRANSCRIPT", "METADATA", "USER_CONFIRMATION", "POLICY_VALIDATION"] },
+        "source_time": { "$ref": "#/$defs/timeSpan" },
+        "stream_index": { "type": ["integer", "null"], "minimum": 0 },
+        "artifact": { "type": ["string", "null"] },
+        "description": { "$ref": "#/$defs/nonEmpty" },
+        "integrity_status": { "enum": ["HASHED", "PRESENT", "REFERENCE_ONLY"] },
+        "speaker_confirmation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["annotation_id", "participant_id", "match_id", "scope"],
+          "properties": {
+            "annotation_id": { "$ref": "#/$defs/id" }, "participant_id": { "$ref": "#/$defs/id" },
+            "match_id": { "$ref": "#/$defs/id" },
+            "scope": { "enum": ["THIS_SEGMENT", "THIS_MATCH_SIMILAR_SPEECH"] }
+          }
+        },
+        "policy_validation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["policy_id", "version", "model_id", "config_fingerprint", "acceptance_status"],
+          "properties": {
+            "policy_id": { "$ref": "#/$defs/id" }, "version": { "$ref": "#/$defs/nonEmpty" },
+            "model_id": { "$ref": "#/$defs/nonEmpty" }, "config_fingerprint": { "$ref": "#/$defs/nonEmpty" },
+            "acceptance_status": { "const": "VALIDATED" }
+          }
+        },
+        "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "toolVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmpty" },
+        "version": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "artifactRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "$ref": "#/$defs/nonEmpty" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "reproducibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_fingerprint", "config_fingerprint", "tool_versions", "artifacts"],
+      "properties": {
+        "source_fingerprint": { "$ref": "#/$defs/nonEmpty" },
+        "config_fingerprint": { "$ref": "#/$defs/nonEmpty" },
+        "tool_versions": { "type": "array", "items": { "$ref": "#/$defs/toolVersion" } },
+        "artifacts": { "type": "array", "items": { "$ref": "#/$defs/artifactRecord" } }
+      }
+    }
+  }
+}

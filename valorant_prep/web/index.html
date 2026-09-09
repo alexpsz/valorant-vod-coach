@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>复盘准备 · VALORANT COACH</title><link rel="stylesheet" href="/style.css"><script defer src="/file-picker.js"></script><script defer src="/voice-review.js"></script><script defer src="/app.js"></script></head>
+<body>
+<header class="topbar"><a class="brand" href="/" aria-label="复盘准备首页"><span class="brand-mark">V</span><span>VALORANT <b>COACH</b></span></a><span class="local"><i></i> 本地资料准备</span></header>
+<div class="shell"><aside><p class="aside-title">把这一局，变成下一局的进步。</p><nav aria-label="准备步骤" id="steps"></nav><div class="aside-bottom"><p>原录像留在原位置。<br>资料与声音处理仅在本机进行。</p><button id="new-draft" class="quiet">新建一局</button><label for="draft-switch">恢复已保存的草稿</label><select id="draft-switch"><option value="">选择草稿…</option></select></div></aside>
+<main id="main"><div id="notice" role="status" aria-live="polite"></div><div id="workspace"><div class="empty"><h1>正在连接本地准备器</h1><p>读取草稿与可用能力…</p></div></div></main></div>
+<footer><span>阶段 A · 准备资料</span><span>AI 分析由你在 Agent 中手动开始</span><span id="save-state">尚未连接</span></footer>
+<dialog id="file-picker" aria-labelledby="file-picker-title">
+  <div class="picker-heading"><h2 id="file-picker-title">选择本地录像</h2><button type="button" data-picker-close aria-label="关闭文件浏览器">×</button></div>
+  <p class="hint">浏览本机文件夹，选中一份录像。这里只登记文件位置，不上传视频。</p>
+  <nav id="picker-roots" aria-label="常用位置和磁盘"></nav>
+  <label for="picker-directory">当前文件夹</label>
+  <div class="picker-path"><button type="button" data-picker-up disabled>上一级</button><input id="picker-directory" type="text" autocomplete="off" spellcheck="false"><button type="button" data-picker-go>前往</button></div>
+  <label for="picker-filter">筛选当前文件夹</label><input id="picker-filter" type="search" placeholder="输入录像或文件夹名称">
+  <p id="picker-status" role="status" aria-live="polite"></p>
+  <div id="picker-list" aria-label="文件夹与录像" aria-busy="false"></div>
+  <div class="picker-footer"><p id="picker-selected">选中录像后，点击“使用此录像”。</p><button type="button" data-picker-cancel>取消</button><button type="button" data-picker-select class="primary" disabled>使用此录像</button></div>
+</dialog>
+</body></html>

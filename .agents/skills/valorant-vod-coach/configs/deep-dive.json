@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "profile": "deep-dive",
+  "inherits_mechanical_pipeline": "daily-review",
+  "coarse_index": {
+    "default_interval_ms": 1000,
+    "target_nodes_outside_15_to_45_minutes": 2400,
+    "minimum_fps": 0.5,
+    "maximum_fps": 2.0,
+    "thumbnail_width": 960,
+    "thumbnail_height": 540,
+    "audio_envelope_window_ms": 100
+  },
+  "candidate_coverage": {
+    "include_all_identified_player_deaths": true,
+    "include_all_identified_first_contacts": true,
+    "include_all_identified_multikill_sequences": true,
+    "include_all_identified_alive_post_plant_phases": true,
+    "include_all_audible_instruction_response_chains": true,
+    "include_pattern_opportunities_and_counterexamples": true,
+    "include_quiet_control_windows_each_half": true
+  },
+  "dense_window": {
+    "pre_ms": 15000,
+    "post_ms": 8000,
+    "visual_fps": 8,
+    "continuous_audio": true,
+    "merge_overlap_ratio": 0.5
+  },
+  "native_frame_upgrade": {
+    "radius_ms": 1500,
+    "use_actual_source_pts": true,
+    "allow_interpolation": false
+  },
+  "report": {
+    "minimum_event_cards": 12,
+    "maximum_event_cards": 24,
+    "minimum_full_rounds": 6,
+    "maximum_full_rounds": 10,
+    "maximum_patterns": 3,
+    "maximum_training_tasks": 3
+  }
+}

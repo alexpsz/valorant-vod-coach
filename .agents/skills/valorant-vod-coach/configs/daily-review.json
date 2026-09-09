@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "profile": "daily-review",
+  "coarse_index": {
+    "default_interval_ms": 1000,
+    "target_nodes_outside_15_to_45_minutes": 2400,
+    "minimum_fps": 0.5,
+    "maximum_fps": 2.0,
+    "thumbnail_width": 960,
+    "thumbnail_height": 540,
+    "audio_envelope_window_ms": 100
+  },
+  "candidate_coverage": {
+    "include_all_identified_player_deaths": true,
+    "include_user_markers": true,
+    "include_identified_round_boundaries": true,
+    "include_identified_post_plant_phases": true,
+    "include_identified_first_contacts": true,
+    "minimum_control_windows": 4,
+    "control_window_round_interval": 4
+  },
+  "dense_window": {
+    "pre_ms": 12000,
+    "post_ms": 5000,
+    "visual_fps": 4,
+    "continuous_audio": true,
+    "extended_pre_ms": 25000,
+    "extended_post_ms": 8000,
+    "merge_overlap_ratio": 0.5
+  },
+  "native_frame_upgrade": {
+    "radius_ms": 1000,
+    "use_actual_source_pts": true,
+    "allow_interpolation": false
+  },
+  "report": {
+    "minimum_event_cards": 6,
+    "maximum_event_cards": 12,
+    "maximum_patterns": 3,
+    "training_tasks": 2
+  }
+}

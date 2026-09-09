@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "valorant-local-prep"
+version = "0.1.0"
+description = "Local VOD preparation and manual coaching Agent handoff"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+valorant-prep = "valorant_prep.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["valorant_prep*"]
+
+[tool.setuptools.package-data]
+valorant_prep = ["web/*"]

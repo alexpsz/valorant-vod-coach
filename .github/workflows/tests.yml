@@ -1,0 +1,30 @@
+name: Public product checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check public file boundary
+        run: python scripts/check-public-tree.py
+      - name: Test preparation and coaching contracts
+        shell: pwsh
+        run: |
+          $ciTemp = Join-Path $env:GITHUB_WORKSPACE 'work/vod-runs/ci-unit/tmp'
+          New-Item -ItemType Directory -Force -Path $ciTemp | Out-Null
+          $env:TEMP = $ciTemp
+          $env:TMP = $ciTemp
+          $env:PYTHONUTF8 = '1'
+          python -B -m unittest discover -s tests -p 'test_*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s .agents/skills/valorant-vod-coach/tests -p 'test_*.py' -v
+          exit $LASTEXITCODE

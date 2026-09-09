@@ -1,0 +1,7 @@
+interface:
+  display_name: "VALORANT VOD Coach"
+  short_description: "Map-aware VALORANT coaching with traceable decisions"
+  default_prompt: "Use $valorant-vod-coach to explain my VALORANT match decisions, map and agent interactions, then produce readable personal and team coaching with timecoded evidence and conditional training actions."
+
+policy:
+  allow_implicit_invocation: true

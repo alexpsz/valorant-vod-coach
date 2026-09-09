@@ -1,0 +1,60 @@
+# Local VOD sources and media derivatives
+*.mkv
+*.mp4
+*.mov
+*.avi
+*.webm
+*.wav
+*.m4a
+*.aac
+*.flac
+
+# Generated VOD runs, prototypes, caches, and consultation scratch
+work/
+outputs/
+.tools/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Extracted frames, proxies, and local ASR artifacts
+frames/
+audio/
+proxies/
+transcripts/
+asr-cache/
+*.jpg
+*.jpeg
+*.png
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local environments and credentials
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+config/*.local.*
+
+# Private context and user evidence: never distribute with the public product.
+/PROJECT_MEMORY.md
+/MAINTENANCE.md
+/private/
+/local-notes/
+/consultation/
+/acceptance/
+/video/
+*.log
+*.pdf
+*.docx
+*.zip
