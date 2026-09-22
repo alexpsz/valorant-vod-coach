@@ -61,7 +61,13 @@ class PrepStore:
             stamp = datetime.fromisoformat(d["updated_at"]).astimezone().strftime("%m-%d %H:%M:%S")
             d.setdefault("title", f"{label if label and label != '不确定' else '未命名复盘'} · {stamp}")
             d.setdefault("selected_streams", d.get("processing", {}).get("selections", []))
-            self._review_views(d)
+            from .speech.identity import POLICY_VERSION
+            if d.get("speaker_map", {}).get("policy", {}).get("version") != POLICY_VERSION:
+                # Refresh the complete derived map before computing UI feedback.
+                # Reading never rewrites annotations, the draft or frozen handoffs.
+                self._map(d)
+            else:
+                self._review_views(d)
             return d
         except FileNotFoundError as exc:
             raise PrepError("DRAFT_NOT_FOUND", "本地资料不存在。", 404) from exc

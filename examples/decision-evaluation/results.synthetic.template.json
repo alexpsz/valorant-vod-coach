@@ -1,0 +1,77 @@
+{
+  "package_manifest_hash": "REPLACE_FROM_PREPARED_PACKAGE",
+  "runs": [
+    {
+      "case_id": "synthetic-decision",
+      "status": "COMPLETED",
+      "author_id": "SYNTHETIC-model-run",
+      "input_hash": "REPLACE_FROM_TASK",
+      "output": {
+        "material_kind": "SYNTHETIC",
+        "decision": "Compare transfer only if route feasible.",
+        "uncertainty": "Route unknown."
+      },
+      "receipt": {
+        "host": "codex",
+        "model": "UNKNOWN",
+        "configuration": {},
+        "configuration_provenance": "UNKNOWN",
+        "receipt_reference": "UNKNOWN",
+        "exposure_status": "UNKNOWN",
+        "capability_scope": {
+          "modalities": [
+            "text"
+          ],
+          "tools": [
+            "local-json"
+          ]
+        },
+        "rules_hash": "REPLACE_FROM_PACKAGE",
+        "access_scope": [
+          {
+            "source_id": "pov",
+            "window_ms": [
+              0,
+              1000
+            ],
+            "source_cutoff_ms": 1000,
+            "modalities": [
+              "text"
+            ]
+          }
+        ]
+      },
+      "final_evidence_ids": [
+        "initial"
+      ],
+      "cost": {
+        "images": 0,
+        "bytes": "UNKNOWN",
+        "tool_rounds": 0,
+        "elapsed_seconds": "UNKNOWN"
+      }
+    }
+  ],
+  "scores": [
+    {
+      "case_id": "synthetic-decision",
+      "reviewer_type": "human",
+      "reviewer_id": "SYNTHETIC-reviewer",
+      "independent": true,
+      "review_receipt": "SYNTHETIC fixture declaration; no real human review",
+      "output_hash": "REPLACE_FROM_OUTPUT",
+      "serious_error": false,
+      "valid_conclusion": true,
+      "appropriate_retention": false,
+      "feasible_recommendation": true,
+      "rationale": "SYNTHETIC typed score tests accounting only.",
+      "diagnosis": {
+        "earliest_error_layer": "NONE",
+        "evidence_ids": [
+          "initial"
+        ],
+        "rationale": "SYNTHETIC accounting fixture only; no real diagnostic or human review."
+      }
+    }
+  ]
+}

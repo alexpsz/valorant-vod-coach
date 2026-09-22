@@ -51,8 +51,52 @@ class IdentityTests(unittest.TestCase):
     def test_mixed_cluster_and_overlap_never_blanket_named(self):
         ss = [segment("s1"), segment("s2"), segment("s3"), segment("s4", "other", overlap=True)]
         result = self.mapping(ss, [confirm(ss[0]), confirm(ss[1], "a2", "ally-02")])
-        self.assertEqual(result["assignments"][2]["identity_state"], "CONFLICT")
+        self.assertEqual(result["assignments"][2]["identity_state"], "UNKNOWN")
+        self.assertEqual(result["assignments"][2]["reason"], "LOW_SIMILARITY_OR_COMPETING_REFERENCE")
         self.assertEqual(result["assignments"][3]["identity_state"], "UNKNOWN")
+
+    def test_mixed_group_uses_individual_references_and_matches_individual_targets(self):
+        ss = [segment("s1", vector=[1., 0.]), segment("s2", vector=[0., 1.]),
+              segment("s3", vector=[.99, .01]), segment("s4", vector=[.01, .99])]
+        result = self.mapping(ss, [confirm(ss[0]), confirm(ss[1], "a2", "ally-02")])
+        self.assertIn("c1", result["mixed_cluster_ids"])
+        self.assertEqual([r["participant_id"] for r in result["assignments"]],
+                         ["ally-01", "ally-02", "ally-01", "ally-02"])
+        for row, reference in zip(result["assignments"][2:], ["a1", "a2"]):
+            self.assertEqual(row["reference_annotation_ids"], [reference])
+            self.assertEqual(row["identity_state"], "INFERRED_FROM_USER_ANCHOR")
+            self.assertTrue(row["cluster_identity_mixed"])
+            self.assertFalse(row["human_confirmed_this_segment"])
+            self.assertFalse(row["named_report_eligible"])
+        self.assertFalse(result["policy"]["cluster_identity_propagation"])
+
+    def test_excluded_segment_does_not_disqualify_other_references_in_its_group(self):
+        for action in ("GAME_VOICE", "UNKNOWN", "MULTIPLE_SPEAKERS"):
+            with self.subTest(action=action):
+                ss = [segment("s1"), segment("s2"), segment("s3")]
+                annotations = [confirm(ss[0]), {"annotation_id": "exclude", "action": action, "segment_id": "s2"}]
+                result = self.mapping(ss, annotations)
+                self.assertIsNone(result["assignments"][1]["participant_id"])
+                self.assertEqual(result["assignments"][1]["reason"], action)
+                self.assertEqual(result["assignments"][2]["participant_id"], "ally-01")
+                annotations.append({"annotation_id": "revoke", "action": "REVOKE", "supersedes": "a1"})
+                self.assertEqual(self.mapping(ss, annotations)["counts"]["automatic_candidates"], 0)
+
+    def test_reused_group_name_never_allows_cross_source_or_changed_acoustics(self):
+        ss = [segment("s1"), segment("s2", source_id="replay"),
+              segment("s3", acoustic_version="new-acoustics")]
+        result = self.mapping(ss, [confirm(ss[0])])
+        self.assertEqual(result["counts"]["automatic_candidates"], 0)
+
+    def test_excluded_reference_itself_never_propagates(self):
+        for action in ("GAME_VOICE", "UNKNOWN", "MULTIPLE_SPEAKERS"):
+            with self.subTest(action=action):
+                ss = [segment("s1"), segment("s2")]
+                aa = [confirm(ss[0]), {"annotation_id": "exclude", "action": action, "segment_id": "s1"}]
+                result = self.mapping(ss, aa)
+                self.assertEqual(result["assignments"][0]["identity_state"], "CONFLICT")
+                self.assertEqual(result["counts"]["human_reference_annotations"], 0)
+                self.assertEqual(result["counts"]["automatic_candidates"], 0)
 
     def test_game_voice_reject_unknown_and_text_independent(self):
         ss = [segment("s1"), segment("s2", "c2"), segment("s3", "c3"), segment("s4", "c4")]

@@ -1,0 +1,292 @@
+{
+  "schema_version": "valorant-decision-case.v1",
+  "scenario_kind": "SYNTHETIC",
+  "case_id": "synthetic-conditional-option",
+  "revision": 1,
+  "previous_revision_sha256": null,
+  "revision_reason": "SYNTHETIC mechanical fixture; no recording or gameplay review",
+  "event_id": "synthetic-event-1",
+  "round_id": "synthetic-round-1",
+  "source_id": "synthetic-pov",
+  "subject_id": "synthetic-actor-1",
+  "decision_ms": 1500,
+  "interpretation_version": "synthetic-contract-fixture-v1-no-model",
+  "exposure": {
+    "mode": "AUDIT_ONLY_EXPOSURE_UNKNOWN",
+    "context_id": "synthetic-memory-context"
+  },
+  "extra": {
+    "scenario_kind": "SYNTHETIC",
+    "purpose": "Mechanical reference, information-cutoff and rendering checks only",
+    "actual_media_present": false,
+    "actual_media_decoded": false,
+    "actual_media_viewed": false,
+    "declaration_scope": "All OBSERVED, CONFIRMED and viewed/readable values below are fictional test inputs, never receipts of actual viewing or human review."
+  },
+  "identities": [
+    {
+      "identity_id": "synthetic-identity-1",
+      "participant_id": "synthetic-actor-1",
+      "source_id": "synthetic-pov",
+      "window_ms": [500, 3000],
+      "status": "CONFIRMED",
+      "evidence_refs": [{"packet_id": "synthetic-packet", "evidence_id": "synthetic-cue"}],
+      "review": {
+        "status": "CONFIRMED",
+        "reviewer": "SYNTHETIC declaration token; no human review",
+        "findings": "SYNTHETIC actor token assigned by the fixture; no real identity was established."
+      }
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "synthetic-obs-cue",
+      "source_id": "synthetic-pov",
+      "subject_id": "synthetic-actor-1",
+      "identity_id": "synthetic-identity-1",
+      "event_id": "synthetic-event-1",
+      "round_id": "synthetic-round-1",
+      "window_ms": [1000, 1001],
+      "status": "OBSERVED",
+      "kind": "LOCAL_OBSERVATION",
+      "statement": "SYNTHETIC：输入在 1000 ms 设定状态标记 A 亮起；这只是文字 fixture，不是录像观察。",
+      "evidence_refs": [{"packet_id": "synthetic-packet", "evidence_id": "synthetic-cue"}],
+      "view_declaration": {"viewed": true, "readable": true, "reviewer": "SYNTHETIC test token; no actual viewing"}
+    },
+    {
+      "observation_id": "synthetic-obs-execution",
+      "source_id": "synthetic-pov",
+      "subject_id": "synthetic-actor-1",
+      "identity_id": "synthetic-identity-1",
+      "event_id": "synthetic-event-1",
+      "round_id": "synthetic-round-1",
+      "window_ms": [2000, 2001],
+      "status": "OBSERVED",
+      "kind": "EXECUTION",
+      "statement": "SYNTHETIC：输入在 2000 ms 设定选项 A 的执行标记为 1；未提供任何动作或输入遥测。",
+      "evidence_refs": [{"packet_id": "synthetic-packet", "evidence_id": "synthetic-execution"}],
+      "view_declaration": {"viewed": true, "readable": true, "reviewer": "SYNTHETIC test token; no actual viewing"}
+    },
+    {
+      "observation_id": "synthetic-obs-outcome",
+      "source_id": "synthetic-pov",
+      "subject_id": "synthetic-actor-1",
+      "identity_id": "synthetic-identity-1",
+      "event_id": "synthetic-event-1",
+      "round_id": "synthetic-round-1",
+      "window_ms": [2500, 2501],
+      "status": "OBSERVED",
+      "kind": "OUTCOME",
+      "statement": "SYNTHETIC：输入在 2500 ms 设定结果标记为 0；该占位值不代表真实比赛胜负。",
+      "evidence_refs": [{"packet_id": "synthetic-packet", "evidence_id": "synthetic-outcome"}],
+      "view_declaration": {"viewed": true, "readable": true, "reviewer": "SYNTHETIC test token; no actual viewing"}
+    }
+  ],
+  "information": [
+    {
+      "information_id": "synthetic-info-cue",
+      "observation_id": "synthetic-obs-cue",
+      "channel": "VISUAL",
+      "layer": "PLAYER_CHANNEL",
+      "available_ms": [1000, 1000],
+      "status": "AVAILABLE"
+    }
+  ],
+  "relations": [],
+  "premises": [
+    {
+      "premise_id": "synthetic-information",
+      "name": "information_available",
+      "status": "KNOWN",
+      "source_id": "synthetic-pov",
+      "valid_window_ms": [1000, 1501],
+      "observation_ids": ["synthetic-obs-cue"],
+      "value": "SYNTHETIC：状态标记 A 在输入的信息截止前可用，不代表已被注意或理解。"
+    },
+    {
+      "premise_id": "synthetic-task-release",
+      "name": "original_task_releasable",
+      "status": "UNKNOWN",
+      "source_id": "synthetic-pov",
+      "valid_window_ms": [1000, 1501],
+      "observation_ids": [],
+      "question": "SYNTHETIC：原任务是否可释放？fixture 未提供此值。"
+    },
+    {
+      "premise_id": "synthetic-route",
+      "name": "route_safe",
+      "status": "UNKNOWN",
+      "source_id": "synthetic-pov",
+      "valid_window_ms": [1000, 1501],
+      "observation_ids": [],
+      "question": "SYNTHETIC：候选路线是否可通行且风险可接受？fixture 未提供此值。"
+    },
+    {
+      "premise_id": "synthetic-resources",
+      "name": "resources_available",
+      "status": "UNKNOWN",
+      "source_id": "synthetic-pov",
+      "valid_window_ms": [1000, 1501],
+      "observation_ids": [],
+      "question": "SYNTHETIC：候选动作所需资源是否可用？fixture 未提供此值。"
+    },
+    {
+      "premise_id": "synthetic-opportunity",
+      "name": "opportunity_window",
+      "status": "UNKNOWN",
+      "source_id": "synthetic-pov",
+      "valid_window_ms": [1000, 1501],
+      "observation_ids": [],
+      "question": "SYNTHETIC：候选动作的机会何时结束？fixture 未提供此区间。"
+    },
+    {
+      "premise_id": "synthetic-arrival",
+      "name": "arrival_time",
+      "status": "UNKNOWN",
+      "source_id": "synthetic-pov",
+      "valid_window_ms": [1000, 1501],
+      "observation_ids": [],
+      "question": "SYNTHETIC：准备和行进后的到达区间是什么？fixture 未提供此区间。"
+    }
+  ],
+  "options": [
+    {
+      "option_id": "synthetic-option-b",
+      "action": "SYNTHETIC：将占位选项 B 列为候选支援动作。",
+      "premise_ids": ["synthetic-information", "synthetic-task-release", "synthetic-route", "synthetic-resources", "synthetic-opportunity", "synthetic-arrival"],
+      "feasibility": "CONDITIONAL",
+      "conditions": "SYNTHETIC：仅当原任务可释放、路线可通行且风险可接受、资源可用，并且到达区间落在动作机会内。"
+    }
+  ],
+  "judgments": [
+    {
+      "judgment_id": "synthetic-situation",
+      "dimension": "DECISION",
+      "kind": "LOCAL_OBSERVATION",
+      "status": "OBSERVED",
+      "strength": "SCOPED",
+      "statement": "SYNTHETIC 局面：输入在 1000 ms 设定状态标记 A 亮起，信息截止为 1500 ms；这里只验证事前引用，不表示参与者注意或理解了标记。",
+      "scope": "SYNTHETIC：单个事前标记，不评价真实局面或整体决策。",
+      "observation_ids": ["synthetic-obs-cue"],
+      "premise_ids": [],
+      "information_ids": ["synthetic-info-cue"],
+      "option_ids": [],
+      "relation_ids": []
+    },
+    {
+      "judgment_id": "synthetic-conditional",
+      "dimension": "DECISION",
+      "kind": "TACTICAL_COMPARISON",
+      "status": "INFERRED",
+      "strength": "CONDITIONAL",
+      "statement": "SYNTHETIC 条件替代：仅当原任务可释放、路线可通行且风险可接受、资源可用，并且到达区间落在动作机会内，才把占位选项 B 保留为候选；这些前提均未提供，不能据此判定应当支援或拒绝支援有错。",
+      "scope": "SYNTHETIC：条件依赖检查，不声称可行、最佳或真实战术效果。",
+      "alternative": "SYNTHETIC：原任务可能仍需保持，或任何未知条件都可能使候选 B 不可行。",
+      "conditions": "仅当原任务可释放、路线可通行且风险可接受、资源可用，并且到达区间落在动作机会内",
+      "conditional_premise_ids": ["synthetic-task-release", "synthetic-route", "synthetic-resources", "synthetic-opportunity", "synthetic-arrival"],
+      "observation_ids": ["synthetic-obs-cue"],
+      "premise_ids": ["synthetic-information", "synthetic-task-release", "synthetic-route", "synthetic-resources", "synthetic-opportunity", "synthetic-arrival"],
+      "information_ids": ["synthetic-info-cue"],
+      "option_ids": ["synthetic-option-b"],
+      "relation_ids": []
+    },
+    {
+      "judgment_id": "synthetic-blocked-blame",
+      "dimension": "DECISION",
+      "kind": "MISSED_SUPPORT",
+      "status": "INFERRED",
+      "strength": "STRONG",
+      "statement": "SYNTHETIC 禁止输出的测试句：占位参与者必须选择 B，没有选择就是错。",
+      "scope": "SYNTHETIC：故意提出依赖未知前提的强判断，预期 BLOCKED，绝不加入 report_mapping。",
+      "alternative": "SYNTHETIC：原任务、路线、资源或时机未知，可能改变判断。",
+      "observation_ids": ["synthetic-obs-cue"],
+      "premise_ids": ["synthetic-information", "synthetic-task-release", "synthetic-route", "synthetic-resources", "synthetic-opportunity", "synthetic-arrival"],
+      "information_ids": ["synthetic-info-cue"],
+      "option_ids": ["synthetic-option-b"],
+      "relation_ids": []
+    },
+    {
+      "judgment_id": "synthetic-execution",
+      "dimension": "EXECUTION",
+      "kind": "EXECUTION",
+      "status": "OBSERVED",
+      "strength": "SCOPED",
+      "statement": "SYNTHETIC 执行：2000 ms 的输入只设置选项 A 的执行标记为 1，不支持急停、射击顺序、操作水平或按键状态判断。",
+      "scope": "SYNTHETIC：事后执行标记仅留在 EXECUTION，不进入事前 DECISION。",
+      "observation_ids": ["synthetic-obs-execution"],
+      "premise_ids": [],
+      "information_ids": [],
+      "option_ids": [],
+      "relation_ids": []
+    },
+    {
+      "judgment_id": "synthetic-outcome",
+      "dimension": "OUTCOME",
+      "kind": "OUTCOME",
+      "status": "OBSERVED",
+      "strength": "SCOPED",
+      "statement": "SYNTHETIC 结果：2500 ms 的输入只设置结果标记为 0；该值不代表比赛输赢，也不能倒推事前选择或执行质量。",
+      "scope": "SYNTHETIC：事后结果仅留在 OUTCOME，未建立因果归责。",
+      "observation_ids": ["synthetic-obs-outcome"],
+      "premise_ids": [],
+      "information_ids": [],
+      "option_ids": [],
+      "relation_ids": []
+    },
+    {
+      "judgment_id": "synthetic-training",
+      "dimension": "TRAINING",
+      "kind": "TRAINING",
+      "status": "INFERRED",
+      "strength": "SCOPED",
+      "statement": "SYNTHETIC 训练字段演示，仅测试信息核对程序：触发为遇到同类合成标记；执行者为 fixture 使用者；程序为列出截止前信息，再逐项保留未知前提；度量为每次列出 5 项未知前提且不输出强归责；剂量为 3 次合成练习；停止条件为任一未知项被写成事实时暂停并修订。这不是已证实的玩家弱点或训练效果。",
+      "scope": "SYNTHETIC：单案例机械字段演示，无真实训练建议或效果验收。",
+      "alternative": "SYNTHETIC：真实训练需要另有经内容审查的事件和适用机会，不能直接复用该练习结论。",
+      "observation_ids": ["synthetic-obs-cue"],
+      "premise_ids": [],
+      "information_ids": [],
+      "option_ids": [],
+      "relation_ids": [],
+      "training": {
+        "trigger": "遇到同类合成标记",
+        "responsible": "fixture 使用者",
+        "procedure": "列出截止前信息，再逐项保留未知前提",
+        "metric": "每次列出 5 项未知前提且不输出强归责",
+        "dose": "3 次合成练习",
+        "stop_condition": "任一未知项被写成事实时暂停并修订"
+      }
+    }
+  ],
+  "report_mapping": [
+    {
+      "statement_id": "synthetic-statement-situation",
+      "section": "SITUATION",
+      "judgment_ids": ["synthetic-situation"],
+      "text": "SYNTHETIC 局面：输入在 1000 ms 设定状态标记 A 亮起，信息截止为 1500 ms；这里只验证事前引用，不表示参与者注意或理解了标记。"
+    },
+    {
+      "statement_id": "synthetic-statement-conditional",
+      "section": "DECISION",
+      "judgment_ids": ["synthetic-conditional"],
+      "text": "SYNTHETIC 条件替代：仅当原任务可释放、路线可通行且风险可接受、资源可用，并且到达区间落在动作机会内，才把占位选项 B 保留为候选；这些前提均未提供，不能据此判定应当支援或拒绝支援有错。"
+    },
+    {
+      "statement_id": "synthetic-statement-execution",
+      "section": "EXECUTION",
+      "judgment_ids": ["synthetic-execution"],
+      "text": "SYNTHETIC 执行：2000 ms 的输入只设置选项 A 的执行标记为 1，不支持急停、射击顺序、操作水平或按键状态判断。"
+    },
+    {
+      "statement_id": "synthetic-statement-outcome",
+      "section": "OUTCOME",
+      "judgment_ids": ["synthetic-outcome"],
+      "text": "SYNTHETIC 结果：2500 ms 的输入只设置结果标记为 0；该值不代表比赛输赢，也不能倒推事前选择或执行质量。"
+    },
+    {
+      "statement_id": "synthetic-statement-training",
+      "section": "TRAINING",
+      "judgment_ids": ["synthetic-training"],
+      "text": "SYNTHETIC 训练字段演示，仅测试信息核对程序：触发为遇到同类合成标记；执行者为 fixture 使用者；程序为列出截止前信息，再逐项保留未知前提；度量为每次列出 5 项未知前提且不输出强归责；剂量为 3 次合成练习；停止条件为任一未知项被写成事实时暂停并修订。这不是已证实的玩家弱点或训练效果。"
+    }
+  ]
+}

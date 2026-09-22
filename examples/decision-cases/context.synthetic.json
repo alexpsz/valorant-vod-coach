@@ -1,0 +1,54 @@
+{
+  "scenario_kind": "SYNTHETIC",
+  "purpose": "In-memory contract fixture only; not a runtime run, media packet or analysis receipt",
+  "media_boundary": {
+    "actual_recording_present": false,
+    "actual_images_present": false,
+    "actual_audio_present": false,
+    "actual_decoding_performed": false,
+    "actual_viewing_performed": false,
+    "note": "SYNTHETIC: timestamps and hashes below are invented tokens. The images array name belongs to the validator interface; there are no image assets or local paths."
+  },
+  "state": {
+    "phase": "POV",
+    "replay_previously_exposed": false,
+    "sources": [{"source_id": "synthetic-pov", "role": "pov", "duration_ms": 5000}]
+  },
+  "participants": ["synthetic-actor-1"],
+  "packets": {
+    "synthetic-packet": {
+      "packet_id": "synthetic-packet",
+      "source_id": "synthetic-pov",
+      "window_ms": [500, 3000],
+      "images": [
+        {
+          "evidence_id": "synthetic-cue",
+          "actual_source_ms": 1000,
+          "actual_pts_ms": 1000,
+          "sampling": "DENSE",
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "event_id": "synthetic-event-1",
+          "round_id": "synthetic-round-1"
+        },
+        {
+          "evidence_id": "synthetic-execution",
+          "actual_source_ms": 2000,
+          "actual_pts_ms": 2000,
+          "sampling": "DENSE",
+          "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "event_id": "synthetic-event-1",
+          "round_id": "synthetic-round-1"
+        },
+        {
+          "evidence_id": "synthetic-outcome",
+          "actual_source_ms": 2500,
+          "actual_pts_ms": 2500,
+          "sampling": "DENSE",
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "event_id": "synthetic-event-1",
+          "round_id": "synthetic-round-1"
+        }
+      ]
+    }
+  }
+}

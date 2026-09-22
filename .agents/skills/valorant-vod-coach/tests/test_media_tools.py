@@ -17,6 +17,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 import build_coarse_index  # noqa: E402
 import capability_gate  # noqa: E402
 import extract_evidence  # noqa: E402
+import media_provenance  # noqa: E402
 import probe_media  # noqa: E402
 
 
@@ -96,11 +97,13 @@ def runtime_report(status: str = capability_gate.STATUS_PASS) -> dict:
         "tools": {
             "ffmpeg": {
                 "status": capability_gate.STATUS_PASS if ready else capability_gate.STATUS_MISSING,
-                "selected_path": "C:/Fake Tools/ffmpeg.exe" if ready else None,
+                "selected_path": sys.executable if ready else None,
+                "version_line": "synthetic mocked ffmpeg runtime" if ready else None,
             },
             "ffprobe": {
                 "status": capability_gate.STATUS_PASS if ready else capability_gate.STATUS_MISSING,
-                "selected_path": "C:/Fake Tools/ffprobe.exe" if ready else None,
+                "selected_path": sys.executable if ready else None,
+                "version_line": "synthetic mocked ffprobe runtime" if ready else None,
             },
             "mkvmerge": {
                 "status": capability_gate.STATUS_PASS,
@@ -136,10 +139,12 @@ def track_map(source_id: str = "vod-test") -> dict:
         "schema_version": probe_media.SCHEMA_TRACK_MAP,
         "status": probe_media.STATUS_PASS,
         "source_id": source_id,
+        "selected_backend": "ffprobe",
         "mapping_status": "HOLD_SEMANTIC_MAPPING",
         "tracks": [
             {
                 "track_id": "ffprobe:0",
+                "backend_track_id": 0,
                 "type": "video",
                 "video": {
                     "width": 2,
@@ -149,6 +154,7 @@ def track_map(source_id: str = "vod-test") -> dict:
             },
             {
                 "track_id": "ffprobe:1",
+                "backend_track_id": 1,
                 "type": "audio",
                 "semantic_role": {
                     "status": "UNVERIFIED",
@@ -219,6 +225,10 @@ class CapabilityGateTests(unittest.TestCase):
 
 
 class MetadataProbeTests(unittest.TestCase):
+    def test_supported_suffixes_match_preparation_admission(self):
+        from valorant_prep.contracts import MEDIA_SUFFIXES
+        self.assertEqual(probe_media.MEDIA_SUFFIXES, MEDIA_SUFFIXES)
+
     def test_single_audio_stream_never_gets_speaker_attribution(self) -> None:
         normalized = probe_media.normalize_ffprobe(FFPROBE_JSON)
         audio = [track for track in normalized.tracks if track["type"] == "audio"]
@@ -252,6 +262,40 @@ class MetadataProbeTests(unittest.TestCase):
             self.assertTrue(mapped["mapping_status"].startswith("HOLD"))
 
 
+class MediaProvenanceTests(unittest.TestCase):
+    def test_tool_replacement_invalidates_generation_identity(self):
+        work = SCRIPTS_DIR.parents[3] / "work" / "vod-runs"
+        work.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="producer-test-", dir=work) as directory:
+            base = Path(directory)
+            source = base / "external-fixture.mkv"
+            source.write_bytes(b"immutable synthetic source")
+            before = source.stat()
+            runtime = runtime_report()
+            for name in ("ffmpeg", "ffprobe"):
+                tool = base / (name + ".fixture")
+                tool.write_bytes(b"synthetic executable identity only")
+                runtime["tools"][name]["selected_path"] = str(tool)
+            identity = media_provenance.build_identity(
+                producer="coarse", script_path=Path(build_coarse_index.__file__),
+                helper_paths=[Path(media_provenance.__file__)], manifest=source_manifest(source),
+                runtime=runtime, track_map=track_map(), extraction_config={"video_stream_index": 0, "interval_ms": 1000})
+            media_provenance.assert_unchanged(identity, SCRIPTS_DIR)
+            tool = Path(runtime["tools"]["ffmpeg"]["selected_path"])
+            tool.write_bytes(b"different synthetic executable version")
+            with self.assertRaisesRegex(media_provenance.ProvenanceError, "executable changed"):
+                media_provenance.assert_unchanged(identity, SCRIPTS_DIR)
+            self.assertEqual((source.stat().st_size, source.stat().st_mtime_ns), (before.st_size, before.st_mtime_ns))
+
+    def test_unavailable_tool_version_cannot_get_a_current_stamp(self):
+        runtime = runtime_report()
+        runtime["tools"]["ffmpeg"].pop("version_line")
+        with self.assertRaisesRegex(media_provenance.ProvenanceError, "version"):
+            media_provenance.build_identity(
+                producer="native", script_path=Path(extract_evidence.__file__), helper_paths=[],
+                manifest={"source": {}}, runtime=runtime, extraction_config={"video_stream_index": 0})
+
+
 class CoarseIndexTests(unittest.TestCase):
     def test_showinfo_parser_returns_actual_pts(self) -> None:
         stderr = (
@@ -282,6 +326,7 @@ class CoarseIndexTests(unittest.TestCase):
             output = root / "work" / "vod-runs" / "run"
             manifest_path = output / "source-manifest.json"
             write_json(manifest_path, source_manifest(source))
+            write_json(output / "track-map.json", track_map())
 
             def fake_extract(
                 ffmpeg: Path,
@@ -309,6 +354,12 @@ class CoarseIndexTests(unittest.TestCase):
             self.assertEqual([row["locator"]["actual_pts_ms"] for row in rows], [0, 1000])
             self.assertTrue(all(row["evidence_scope"] == "LOCATOR_ONLY" for row in rows))
             self.assertTrue(all("sub-second" in row["claim_policy"] for row in rows))
+            identity = rows[0]["producer_identity"]
+            self.assertEqual(identity["producer"], "coarse")
+            self.assertEqual(identity["source_manifest_sha256"], media_provenance.canonical_sha256(source_manifest(source)))
+            self.assertEqual(identity["extraction_config"]["video_stream_index"], 0)
+            self.assertEqual(identity["fingerprint_sha256"], media_provenance.canonical_sha256(
+                {key: value for key, value in identity.items() if key != "fingerprint_sha256"}))
 
 
 class EvidenceExtractionTests(unittest.TestCase):
@@ -363,7 +414,7 @@ class EvidenceExtractionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
             project, _, manifest, tracks, request, output = self._inputs(base)
-            full_pts = [round(index * 1000 / 60) for index in range(61)]
+            full_pts = [round(index * 1000 / 60) for index in range(60)]
 
             def fake_extract(
                 ffmpeg: Path,
@@ -392,7 +443,7 @@ class EvidenceExtractionTests(unittest.TestCase):
                 json.loads(line)
                 for line in (output / "event-windows.jsonl").read_text(encoding="utf-8").splitlines()
             ]
-            self.assertEqual(rows[0]["actual_pts"]["frame_count"], 61)
+            self.assertEqual(rows[0]["actual_pts"]["frame_count"], 60)
             self.assertEqual(
                 rows[0]["coverage_integrity"]["status"],
                 extract_evidence.COVERAGE_PASS,
@@ -405,12 +456,17 @@ class EvidenceExtractionTests(unittest.TestCase):
             self.assertTrue(all(asset["native_resolution_verified"] for asset in rows[0]["assets"]))
             self.assertTrue(all(asset["interpolated"] is False for asset in rows[0]["assets"]))
             self.assertEqual(rows[0]["audio_status"], "NOT_EXTRACTED")
+            identity = rows[0]["producer_identity"]
+            self.assertEqual(identity["producer"], "native")
+            self.assertEqual(identity["script"]["sha256"], media_provenance.file_sha256(Path(extract_evidence.__file__)))
+            self.assertEqual(identity["tools"]["ffmpeg"]["file_fingerprint"], media_provenance.file_fingerprint(Path(sys.executable)))
+            self.assertEqual(identity["track_map_sha256"], media_provenance.canonical_sha256(track_map()))
 
     def test_one_second_sixty_fps_with_two_frames_is_hold_and_writes_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
             project, source, manifest, tracks, request, output = self._inputs(base)
-            full_pts = [round(index * 1000 / 60) for index in range(61)]
+            full_pts = [round(index * 1000 / 60) for index in range(60)]
             before_bytes = source.read_bytes()
             before_stat = source.stat()
 
@@ -465,7 +521,7 @@ class EvidenceExtractionTests(unittest.TestCase):
         self.assertGreater(coverage["expected_minimum_frames"], 2)
 
     def test_variable_frame_rate_uses_actual_reference_pts_conservatively(self) -> None:
-        pts = [0, 33, 83, 116, 166, 200]
+        pts = [0, 33, 83, 116, 166]
         coverage = extract_evidence.assess_native_coverage(
             pts,
             pts,

@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
 import capability_gate
+import media_provenance
 
 
 SCHEMA_REQUEST = "valorant-vod-evidence-request.v1"
@@ -136,6 +137,10 @@ def assess_native_coverage(
         violations.append("REFERENCE_PTS_INSUFFICIENT")
     if len(extracted) < 2:
         violations.append("EXTRACTED_PTS_INSUFFICIENT")
+    if any(not start_pts_ms <= pts < end_pts_ms for pts in reference):
+        violations.append("REFERENCE_PTS_OUTSIDE_WINDOW")
+    if any(not start_pts_ms <= pts < end_pts_ms for pts in extracted):
+        violations.append("EXTRACTED_PTS_OUTSIDE_WINDOW")
     if any(current <= previous for previous, current in zip(reference, reference[1:])):
         violations.append("REFERENCE_PTS_NOT_STRICTLY_INCREASING")
     if any(current <= previous for previous, current in zip(extracted, extracted[1:])):
@@ -362,11 +367,18 @@ def _run_native_window(
     start_pts_ms: int,
     end_pts_ms: int,
     timeout_seconds: int,
+    source_start_ms: int = 0,
 ) -> list[int]:
     start_seconds = format(Decimal(start_pts_ms) / Decimal(1000), "f")
     end_seconds = format(Decimal(end_pts_ms) / Decimal(1000), "f")
-    seek_seconds = format(Decimal(max(0, start_pts_ms - 5000)) / Decimal(1000), "f")
-    video_filter = f"select=between(t\\,{start_seconds}\\,{end_seconds}),showinfo"
+    # Input -ss is relative to the container origin. Filtering and showinfo
+    # remain in the absolute input PTS domain under -copyts.
+    seek_relative_ms = max(0, start_pts_ms - source_start_ms - 5000)
+    seek_seconds = format(Decimal(seek_relative_ms) / Decimal(1000), "f")
+    read_seconds = format(Decimal(end_pts_ms - source_start_ms - seek_relative_ms) / Decimal(1000), "f")
+    # trim preserves input timestamps and excludes the frame at end. Bound the
+    # input read as well: a select-only filter can otherwise decode the source tail.
+    video_filter = f"trim=start={start_seconds}:end={end_seconds},showinfo"
     output_pattern = event_dir / "frame-%06d.png"
     command = [
         str(ffmpeg),
@@ -377,6 +389,8 @@ def _run_native_window(
         "-copyts",
         "-ss",
         seek_seconds,
+        "-t",
+        read_seconds,
         "-i",
         str(source),
         "-map",
@@ -430,7 +444,10 @@ def _run_reference_pts(
     """Enumerate source-frame PTS independently from ffmpeg extraction."""
 
     start_seconds = format(Decimal(start_pts_ms) / Decimal(1000), "f")
-    end_seconds = format(Decimal(end_pts_ms) / Decimal(1000), "f")
+    # Packet order may differ from presentation order. Read a bounded decoder
+    # tail so the independent reference includes late B-frames in the window;
+    # the final PTS filter still excludes every frame outside the request.
+    end_seconds = format(Decimal(end_pts_ms + 1000) / Decimal(1000), "f")
     command = [
         str(ffprobe),
         "-v",
@@ -486,12 +503,12 @@ def _run_reference_pts(
             raise EvidenceError(f"ffprobe frame {index} has no reliable PTS")
         pts_values.append(_milliseconds(str(raw_pts)))
 
-    # read_intervals may seek to a nearby packet. Keep only the requested PTS
-    # domain, with the same one-millisecond comparison tolerance used later.
+    # read_intervals may seek to a nearby packet. Keep the same half-open
+    # source-time domain as the extractor and registered evidence packets.
     return [
         pts
         for pts in pts_values
-        if start_pts_ms - 1 <= pts <= end_pts_ms + 1
+        if start_pts_ms <= pts < end_pts_ms
     ]
 
 
@@ -633,6 +650,16 @@ def extract_evidence(
     published_ledger = False
     try:
         before = source.stat()
+        video_stream_index = media_provenance.first_video_stream(track_map)
+        producer_identity = media_provenance.build_identity(
+            producer="native", script_path=Path(__file__),
+            helper_paths=[Path(capability_gate.__file__), Path(media_provenance.__file__)],
+            manifest=manifest, track_map=track_map, request=request, runtime=runtime,
+            extraction_config={"events": events, "source_start_ms": source_start_ms,
+                               "video_stream_index": video_stream_index, "video_stream_selector": "0:v:0",
+                               "sampling_method": "SOURCE_NATIVE_FRAMES", "image_format": "png",
+                               "source_width": native_width, "source_height": native_height,
+                               "nominal_fps": str(nominal_fps), "interpolated": False})
         rows: list[dict[str, Any]] = []
         for event in events:
             event_dir = staging / event["event_id"]
@@ -653,6 +680,7 @@ def extract_evidence(
                 start_pts_ms=start_pts_ms,
                 end_pts_ms=end_pts_ms,
                 timeout_seconds=timeout_seconds,
+                source_start_ms=source_start_ms,
             )
             files = sorted(event_dir.glob("frame-*.png"))
             if not files or len(files) != len(pts_values):
@@ -671,13 +699,12 @@ def extract_evidence(
                 raise EvidenceError(
                     f"{event['event_id']}: {COVERAGE_HOLD}: {violations}"
                 )
-            pts_tolerance_ms = int(coverage["pts_match_tolerance_ms"])
             assets: list[dict[str, Any]] = []
             for frame_path, actual_pts_ms in zip(files, pts_values):
                 actual_source_ms = actual_pts_ms - source_start_ms
                 if (
-                    actual_source_ms < event["window_start_ms"] - pts_tolerance_ms
-                    or actual_source_ms > event["window_end_ms"] + pts_tolerance_ms
+                    actual_source_ms < event["window_start_ms"]
+                    or actual_source_ms >= event["window_end_ms"]
                 ):
                     raise EvidenceError(
                         f"{event['event_id']}: observed PTS is outside the requested native window"
@@ -705,6 +732,10 @@ def extract_evidence(
                     "schema_version": SCHEMA_WINDOW,
                     "status": STATUS_PASS,
                     "source_id": source_id,
+                    "source_start_ms": source_start_ms,
+                    "video_stream_index": video_stream_index,
+                    "source_fingerprint": producer_identity["source_fingerprint"],
+                    "producer_identity": producer_identity,
                     "event_id": event["event_id"],
                     "round_id": event["round_id"],
                     "reason": event["reason"],
@@ -737,6 +768,7 @@ def extract_evidence(
             or before.st_ino != after.st_ino
         ):
             raise EvidenceError("Source identity changed during extraction")
+        media_provenance.assert_unchanged(producer_identity, Path(__file__).parent)
         _publish_directory_exclusive(staging, evidence_dir)
         published_evidence = True
         _write_jsonl_exclusive(ledger_path, rows)
@@ -753,7 +785,7 @@ def extract_evidence(
             "coverage_integrity": COVERAGE_PASS,
             "audio_status": "NOT_EXTRACTED",
         }
-    except (OSError, EvidenceError) as exc:
+    except (OSError, EvidenceError, media_provenance.ProvenanceError) as exc:
         if published_ledger:
             try:
                 ledger_path.unlink()

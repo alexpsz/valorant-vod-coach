@@ -9,6 +9,18 @@ description: 分析本地《无畏契约》第一视角录像及配套回放，�
 
 ## Choose the review mode
 
+- 手动粘贴到 Codex、Antigravity、Claude Code 或其他宿主时，显式读取同一项目规则，
+  不依赖厂商的自动 Skill 发现。先确认实际读文件、执行命令、看图及音频证据能力。
+  按项目 `docs/harness-guide.md` 使用 `python -m valorant_analysis start --handoff <path>`
+  建立独立 run；记录真实检查，不把创建 run、路径列表或工具 PASS 当作已看图。
+  共享运行层约束来源、采样、引用及阶段，不能保证不同模型给出完全一致措辞或判断。
+  关键因果案例使用仓库 `case-submit` 登记；具体缺口经 `evidence-request` 申请限定窗口，
+  用既有工具补证、`evidence-page` 分页并真正查看后再更新案例。按
+  `docs/design/decision-case-contract.md` 保留身份、信息截止、条件替代和判断依赖；
+  将案例修订与 `freeze-pov`、最终内容审查绑定。报告渲染保持相同事实基础，
+  不能把规则通过或模型自审当成人类教练质量验收。
+  只消费用户本次冻结资料与显式选定参考，不自动读入个人项目记忆或旧分析记录。
+
 - 用户提供 `analysis-handoff.json` 时，先读取
   [references/prepared-handoff.md](references/prepared-handoff.md)，执行
   `python -m valorant_prep validate-handoff <实际交接路径>`。只消费通过校验的冻结
@@ -69,13 +81,15 @@ available, tell the user that frame extraction is blocked and stop. Do not
 download software without permission, upload the video, or create placeholder
 analysis. Keep all derived files under `work/vod-runs/<run-id>/`.
 
-Before decoding, read `video/catalog.json` when it exists. Match a recording by
-its external absolute path plus size and modification time. If the same source
-fingerprint, applicable analysis rules and profile already have status `ANALYZED`
-and the recorded report still exists, reuse it unless the user requests a rerun.
-Check actual coverage and contract version; historical `LOCAL_READY` is not
-acceptance under a newer content contract. During work use `IN_PROGRESS`; only set
-`ANALYZED` after the paired report and its source/config fingerprint exist.
+Start from the supplied frozen handoff and the current run's `status`/`check`.
+Do not discover historical catalogs or import earlier reports automatically.
+Only when the user explicitly selects a historical catalog or report for this
+run, match its external absolute source path, size and modification time before
+considering reuse. Reuse also requires matching analysis rules and profile,
+actual coverage and the current contract; historical `ANALYZED` or `LOCAL_READY`
+alone does not establish current acceptance. For an explicitly selected catalog,
+use `IN_PROGRESS` during work and set `ANALYZED` only after the paired report and
+its source/config fingerprint exist.
 
 Keep multi-gigabyte sources outside the repository. The `video/` directory is a
 catalog of external immutable recordings, not a place to copy or move MKV files.
@@ -94,6 +108,11 @@ catalog of external immutable recordings, not a place to copy or move MKV files.
   rotation, utility setup, trade structure, or final outcome lies outside that
   window. Use 8 FPS for duel detail and other short visual sequences where 4 FPS
   is insufficient but a sub-second claim is not yet required.
+  Use the checked-in `scripts/extract_dense_evidence.py` for both sampling rates;
+  preserve its actual PTS, source clock, stream, encoding and producer identity.
+  Register inspected windows through the shared runtime's `packet` command.
+  Resource limits require explicit overlapping batches, never silently shortened
+  causal coverage or an improvised alternative sampler.
 - For an explicitly narrowed `daily-review`, the smaller `t-12s` through `t+5s`
   4 FPS window remains acceptable, but extend it when the causal decision happened
   earlier.
@@ -147,6 +166,9 @@ When a replay is paired, freeze the first-person judgment before opening global
 information. The replay effect is `CONFIRMS`, `REFINES`, `CONTRADICTS`, or
 `NO_CHANGE`, but it never converts hidden enemy information into information the
 player possessed.
+Use shared `freeze-pov` and `open-replay` commands to retain this ordering and its
+evidence basis. Disclose prior replay exposure with `--replay-exposed`; later POV
+continuation remains a reconstruction after exposure, not a new blind assessment.
 Store independent live and replay windows; accelerated or skipped replay time must
 not be mapped with one fixed offset. Align by round and event semantics using score,
 side, spike state, kill order, utility state, player state, and other independent

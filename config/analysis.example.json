@@ -1,0 +1,22 @@
+{
+  "schema_version": "valorant-analysis-config.v1",
+  "profiles": [{
+  "id": "local-vision",
+  "label": "Local model - configure and probe before use",
+  "provider": "ollama",
+  "endpoint": "http://127.0.0.1:11434",
+  "model": "replace-with-installed-vision-model",
+  "deployment": "local",
+  "api_key_env": null,
+  "capabilities": {
+    "declared": {
+      "text": true,
+      "image": true,
+      "multi_image": true,
+      "json_schema": true,
+      "audio": false,
+      "video": false
+    }
+  }
+  }]
+}

@@ -39,6 +39,38 @@ These rules apply to the whole repository.
 
 ## Paired analysis and export context
 
+- The primary product entry remains a copied prompt in a user-started local
+  assistant harness. Codex, Antigravity, Claude Code and other hosts must use the
+  same checked-in media tools, evidence contract and content-review rules. Read
+  `docs/harness-guide.md`; explicitly inspect actual file/command/image/audio
+  capabilities rather than inferring them from the host or subscription name.
+- Start shared execution with `python -m valorant_analysis start --handoff <path>`.
+  Retain its `run_path`; register actual extracted evidence packets and freeze the
+  POV assessment before opening replay through the runtime. A runtime integrity
+  PASS never establishes viewed media, accepted gameplay or complete delivery.
+- Ordinary causal sampling uses `extract_dense_evidence.py` with explicit 4 or
+  8 FPS. Native sub-second questions still use the bounded native extractor.
+  Do not replace checked-in extraction with improvised frame/timestamp claims.
+- Register substantive causal cases with `case-submit`. Use `evidence-request`,
+  `evidence-execute`, `evidence-page` and `evidence-result` for adaptive visual
+  questions. Keep extraction, delivery, actual viewing and readability separate.
+  Preserve decision cutoffs, conditional alternatives and unresolved premises;
+  a quiet POV does not establish inactivity or missed support. Read
+  `docs/design/decision-case-contract.md` for the shared case contract.
+- Case revisions are part of the existing POV freeze and content review. Render
+  local case reports from their checked records; a case report is not a complete
+  paired-review package. Cross-host comparability is an evaluation objective,
+  not a guarantee obtained from schema validation or a model brand.
+- API case experiments are explicitly selected, limited POV runs. They reuse the
+  frozen preparation but keep separate execution/transfer consent. They do not
+  satisfy a full paired-review request, and no provider declaration or synthetic
+  probe establishes gameplay quality. Keep the primary manual workflow usable
+  without provider credentials or API dependencies.
+- `decision-api-prepare` / `decision-api-execute` operate on the same run and
+  case tools. Each step binds an exact transfer plan; new evidence requires a
+  new plan. Do not automatically call a model, unlock replay or treat a model
+  request as authorization to upload media.
+
 - For a `player-assisted-review.v1.1` prepared submission, validate its exact
   `analysis-handoff.json` using `python -m valorant_prep validate-handoff <path>`.
   Reuse its frozen declarations and voice-reference scope; never silently switch
@@ -49,6 +81,6 @@ These rules apply to the whole repository.
   identity; an unvalidated propagation policy is not permission for named blame.
 
 - Before any first-person + replay analysis, re-analysis, or complete export, read `.agents/skills/valorant-vod-coach/SKILL.md` and the references required by that Skill.
-- `PROJECT_MEMORY.md`, when present locally, is private historical context, not a required dependency or publication input. The current workflow is `coaching-first.v2`. The Skill and its linked contracts govern execution. Templates are editorial starting points; required semantic content and artifact classes matter, not a fixed chapter order, page count, event quota or protocol quota.
+- Personal `PROJECT_MEMORY.md`, local agent work logs and prior user analyses are private and outside the default analysis inputs. Do not discover or import them unless the user explicitly selects relevant material for this run; never make them public dependencies or examples. The current workflow is `coaching-first.v2`. The Skill and its linked contracts govern execution. Templates are editorial starting points; required semantic content and artifact classes matter, not a fixed chapter order, page count, event quota or protocol quota.
 - A new complete review requires an internal analysis notebook and an explicit content review of the final report revision. A structurally valid package does not establish factual accuracy or coaching quality. Historical status does not establish acceptance under a changed contract.
 - An accepted `LOCAL_READY` package is not publication authority. Preserve `external_publication: false` unless the user explicitly authorizes an external publication action.

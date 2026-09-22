@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create evidence-safe source and track manifests for one local MKV.
+"""Create evidence-safe source and track manifests for one local recording.
 
 The source is opened read-only. ffprobe is preferred for metadata; ``mkvmerge
 -J`` may supply a technical metadata fallback, but it cannot make a missing
@@ -27,6 +27,9 @@ SCHEMA_MANIFEST = "valorant-vod-source-manifest.v1"
 SCHEMA_TRACK_MAP = "valorant-vod-track-map.v1"
 SCHEMA_CAPABILITIES = "valorant-vod-probe-capabilities.v1"
 TOOL_VERSION = "1.0.0"
+# Match valorant_prep.contracts.MEDIA_SUFFIXES without making this standalone
+# skill command depend on importing the preparation application package.
+MEDIA_SUFFIXES = frozenset({".mkv", ".mp4", ".mov", ".avi", ".webm", ".m4v"})
 STATUS_PASS = "PASS"
 STATUS_HOLD_RUNTIME = "HOLD_MEDIA_RUNTIME"
 STATUS_HOLD_PROBE = "HOLD_MEDIA_PROBE"
@@ -431,8 +434,8 @@ def probe_source(
     if timeout_seconds < 1:
         raise ValueError("timeout_seconds must be positive")
     source_path = Path(source).expanduser().resolve(strict=True)
-    if not source_path.is_file() or source_path.suffix.casefold() != ".mkv":
-        raise ValueError("source must be an existing .mkv file")
+    if not source_path.is_file() or source_path.suffix.casefold() not in MEDIA_SUFFIXES:
+        raise ValueError("source must be an existing supported recording: " + ", ".join(sorted(MEDIA_SUFFIXES)))
     root = (
         Path(project_root).expanduser().absolute()
         if project_root is not None
@@ -603,7 +606,7 @@ def probe_source(
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Probe one local MKV without modifying it.")
+    parser = argparse.ArgumentParser(description="Probe one local recording without modifying it.")
     parser.add_argument("--source", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--project-root")

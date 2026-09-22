@@ -6,7 +6,7 @@ import json
 import math
 from collections import Counter, defaultdict
 
-POLICY_VERSION = "speaker-match.v1"
+POLICY_VERSION = "speaker-match.v2"
 
 
 def cosine(a, b):
@@ -90,9 +90,11 @@ def _reference_context(segments, annotations, participants):
     return per_segment, anchors, mixed_clusters, stale
 
 
-def _usable_anchors(anchors, mixed_clusters):
-    return [(s, a) for s, a in anchors if s.get("cluster_id") not in mixed_clusters
-            and s.get("embedding_model") and cosine(s.get("embedding"), s.get("embedding")) is not None]
+def _usable_anchors(anchors):
+    # Human confirmation binds to this source segment. A diarization group can
+    # contain other people without invalidating this independently checked anchor.
+    return [(s, a) for s, a in anchors
+            if s.get("embedding_model") and cosine(s.get("embedding"), s.get("embedding")) is not None]
 
 
 def effective_references(segments, annotations, participants):
@@ -101,8 +103,8 @@ def effective_references(segments, annotations, participants):
     A reference can be usable without having a compatible target yet. Source and
     acoustic-version compatibility are still checked for each target by inference.
     """
-    _, anchors, mixed_clusters, _ = _reference_context(segments, annotations, participants)
-    return _usable_anchors(anchors, mixed_clusters)
+    _, anchors, _, _ = _reference_context(segments, annotations, participants)
+    return _usable_anchors(anchors)
 
 
 def build_speaker_map(segments, annotations, participants, revision, config=None):
@@ -115,10 +117,12 @@ def build_speaker_map(segments, annotations, participants, revision, config=None
     # must be added with a verifiable heldout registry and acceptance tests.
     policy = {"version": POLICY_VERSION, "acceptance_status": "UNVALIDATED",
               "named_inference_allowed": False, "similarity_threshold": threshold,
-              "minimum_margin": margin_min, "threshold_status": "CANDIDATE_NOT_CALIBRATED"}
+              "minimum_margin": margin_min, "threshold_status": "CANDIDATE_NOT_CALIBRATED",
+              "reference_unit": "HUMAN_CONFIRMED_SEGMENT", "matching_unit": "SEGMENT_EMBEDDING",
+              "cluster_identity_propagation": False}
     valid_people = {p["participant_id"] for p in participants}
     per_segment, anchors, mixed_clusters, stale = _reference_context(segments, annotations, participants)
-    usable_anchors = _usable_anchors(anchors, mixed_clusters)
+    usable_anchors = _usable_anchors(anchors)
     assignments = []
     for s in segments:
         events = per_segment[s["segment_id"]]
@@ -130,7 +134,8 @@ def build_speaker_map(segments, annotations, participants, revision, config=None
                "claim_status": "UNVERIFIED", "reference_annotation_ids": [],
                "human_confirmed_this_segment": False, "named_report_eligible": False,
                "evidence_reference": anchor_reference(s), "policy_version": POLICY_VERSION,
-               "source_types": s.get("source_types", ["UNKNOWN"])}
+               "source_types": s.get("source_types", ["UNKNOWN"]),
+               "cluster_identity_mixed": s.get("cluster_id") in mixed_clusters}
         if rejects:
             row["rejected_participant_ids"] = sorted(p for p in rejects if p is not None)
             row["reason"] = "REJECT_CANDIDATE"
@@ -149,8 +154,6 @@ def build_speaker_map(segments, annotations, participants, revision, config=None
                        claim_status="USER_DECLARED", human_confirmed_this_segment=True,
                        named_report_eligible=not s.get("overlap", True) and not s.get("quality", {}).get("missing_source", True),
                        reference_annotation_ids=[a["annotation_id"] for a in confirms])
-        elif s.get("cluster_id") in mixed_clusters:
-            row.update(identity_state="CONFLICT", reason="MIXED_CLUSTER_REQUIRES_LOCAL_REVIEW")
         elif eligible(s) and s.get("embedding") and s.get("embedding_model"):
             scored = defaultdict(list)
             for ref, a in usable_anchors:
@@ -160,8 +163,6 @@ def build_speaker_map(segments, annotations, participants, revision, config=None
                 if person in rejects or None in rejects or ref["source_id"] != s["source_id"]:
                     continue
                 if ref.get("embedding_model") != s["embedding_model"] or ref.get("acoustic_version") != s.get("acoustic_version"):
-                    continue
-                if ref.get("cluster_id") in mixed_clusters:
                     continue
                 score = cosine(ref.get("embedding"), s["embedding"])
                 if score is not None:

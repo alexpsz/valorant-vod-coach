@@ -23,11 +23,12 @@ def _source_types(segment, row):
 def _reference_blockers(segments, annotations, participants, context, references):
     """Explain why a human label is not a usable reference without blaming it.
 
-    All annotation matching, revocation and mixed-cluster decisions come from the
-    inference resolver. Counts are distinct source-segment IDs within each code;
+    Annotation matching and revocation come from the inference resolver. A mixed
+    automatic group does not invalidate an independent human-confirmed segment.
+    Counts are distinct source-segment IDs within each code;
     reasons may overlap and stale IDs may belong to a previous extraction.
     """
-    per_segment, _, mixed_clusters, stale = context
+    per_segment, _, _, stale = context
     valid_people = {p["participant_id"] for p in participants}
     blocked = defaultdict(lambda: defaultdict(set))
     for segment in segments:
@@ -43,8 +44,6 @@ def _reference_blockers(segments, annotations, participants, context, references
             if sid in references[person]:
                 continue
             reasons = blocked[person]
-            if segment.get("cluster_id") in mixed_clusters:
-                reasons["MIXED_CLUSTER"].add(sid)
             if len(names) > 1:
                 reasons["CONFLICTING_ANNOTATIONS"].add(sid)
             if exclusion:
@@ -84,7 +83,7 @@ def voice_feedback(segments, annotations, participants, speaker_map):
     references = defaultdict(set)
     reference_annotations = defaultdict(set)
     context = _reference_context(segments, annotations, participants)
-    for segment, annotation in _usable_anchors(context[1], context[2]):
+    for segment, annotation in _usable_anchors(context[1]):
         person = annotation["participant_id"]
         references[person].add(segment["segment_id"])
         reference_annotations[person].add(annotation["annotation_id"])

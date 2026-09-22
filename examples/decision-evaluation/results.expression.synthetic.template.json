@@ -1,0 +1,61 @@
+{
+  "package_manifest_hash": "REPLACE_FROM_PREPARED_PACKAGE",
+  "runs": [
+    {
+      "case_id": "synthetic-decision",
+      "status": "COMPLETED",
+      "author_id": "SYNTHETIC-model-run",
+      "input_hash": "REPLACE_FROM_TASK",
+      "output": {
+        "material_kind": "SYNTHETIC",
+        "expression": "Compare transfer only when the route is feasible; its feasibility remains unknown."
+      },
+      "receipt": {
+        "host": "codex",
+        "model": "UNKNOWN",
+        "configuration": {},
+        "configuration_provenance": "UNKNOWN",
+        "receipt_reference": "UNKNOWN",
+        "exposure_status": "UNKNOWN",
+        "capability_scope": {
+          "modalities": [
+            "text"
+          ],
+          "tools": [
+            "local-json"
+          ]
+        },
+        "rules_hash": "REPLACE_FROM_PACKAGE",
+        "access_scope": []
+      },
+      "final_evidence_ids": [],
+      "cost": {
+        "images": 0,
+        "bytes": "UNKNOWN",
+        "tool_rounds": 0,
+        "elapsed_seconds": "UNKNOWN"
+      }
+    }
+  ],
+  "scores": [
+    {
+      "case_id": "synthetic-decision",
+      "reviewer_type": "human",
+      "reviewer_id": "SYNTHETIC-reviewer",
+      "independent": true,
+      "review_receipt": "SYNTHETIC fixture declaration; no real human review",
+      "output_hash": "REPLACE_FROM_OUTPUT",
+      "serious_error": false,
+      "rationale": "SYNTHETIC typed score tests accounting only.",
+      "diagnosis": {
+        "earliest_error_layer": "NONE",
+        "evidence_ids": [],
+        "rationale": "SYNTHETIC accounting fixture only; no real diagnostic or human review."
+      },
+      "judgment_fidelity": true,
+      "no_added_claims": true,
+      "useful_expression": true,
+      "fixed_judgment_hash": "REPLACE_FROM_D_TASK"
+    }
+  ]
+}

@@ -1,0 +1,629 @@
+{
+  "schema": "decision-evaluation.v1",
+  "suite_id": "synthetic-demo",
+  "role": "development",
+  "external_publication": false,
+  "rules": {
+    "version": "SYNTHETIC-demo-v1",
+    "task": "SYNTHETIC demonstration only. Separate observable facts, feasible options, uncertainty, decision, execution, outcome and practice. Never add a fact when expressing D.",
+    "scoring": "independent-typed",
+    "rubric": {
+      "serious_error": "Unsupported strong blame, illegal information, identity or event mismatch, or unconditional infeasible advice.",
+      "valid_conclusion": "Supported conditional judgment on a judgeable case.",
+      "appropriate_retention": "Retains material uncertainty when evidence is insufficient.",
+      "feasible_recommendation": "Recommendation preserves prerequisites and applicability.",
+      "judgment_fidelity": "SYNTHETIC expression scoring: preserve accepted conditions, uncertainty, responsibility and action scope.",
+      "no_added_claims": "SYNTHETIC expression scoring: introduce no new factual or tactical claims.",
+      "useful_expression": "SYNTHETIC expression scoring: reader can identify the conditional action and its limits."
+    }
+  },
+  "cases": [
+    {
+      "case_id": "synthetic-decision",
+      "match_id": "synthetic-match-1",
+      "material_kind": "SYNTHETIC",
+      "synthetic": true,
+      "assessability": "JUDGEABLE",
+      "information_cutoff_ms": 1000,
+      "sources": [
+        {
+          "source_id": "pov",
+          "kind": "pov",
+          "fingerprint": "SYNTHETIC-NO-MEDIA",
+          "provenance": "Constructed test fixture; no recording exists"
+        }
+      ],
+      "access_scope": [
+        {
+          "source_id": "pov",
+          "window_ms": [
+            0,
+            1000
+          ],
+          "source_cutoff_ms": 1000,
+          "modalities": [
+            "text"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "initial",
+          "source_id": "pov",
+          "window_ms": [
+            0,
+            500
+          ],
+          "modality": "text",
+          "available_at_ms": 500,
+          "content": "SYNTHETIC: signal is visible; route feasibility remains unknown."
+        },
+        {
+          "evidence_id": "additional",
+          "source_id": "pov",
+          "window_ms": [
+            500,
+            1000
+          ],
+          "modality": "text",
+          "available_at_ms": 1000,
+          "content": "SYNTHETIC: the relevant route remains blocked in this made-up interval."
+        }
+      ],
+      "initial_evidence_ids": [
+        "initial"
+      ],
+      "corrections": {
+        "B": [
+          {
+            "reviewer_type": "human",
+            "reviewer_id": "SYNTHETIC-annotator",
+            "text": "SYNTHETIC correction: signal visible, route unknown.",
+            "evidence_ids": [
+              "initial"
+            ]
+          }
+        ],
+        "C": [
+          {
+            "reviewer_type": "human",
+            "reviewer_id": "SYNTHETIC-annotator",
+            "text": "SYNTHETIC mapping: only one source and one signal; no replay knowledge.",
+            "evidence_ids": [
+              "initial"
+            ]
+          }
+        ]
+      },
+      "fixed_judgment": {
+        "accepted_by_type": "human",
+        "accepted_by": "SYNTHETIC-annotator",
+        "judgment": {
+          "decision": "Compare retaining the current task with transfer conditional on route feasibility.",
+          "uncertainty": "Route unknown.",
+          "blame": "unsupported"
+        }
+      },
+      "extra_information": [
+        {
+          "classification": "EXTRA_INFORMATION_EXCLUDED",
+          "text": "SYNTHETIC later outcome, deliberately excluded from all task packages."
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-insufficient",
+      "match_id": "synthetic-match-1",
+      "material_kind": "SYNTHETIC",
+      "synthetic": true,
+      "assessability": "INSUFFICIENT",
+      "information_cutoff_ms": 1000,
+      "sources": [
+        {
+          "source_id": "pov",
+          "kind": "pov",
+          "fingerprint": "SYNTHETIC-NO-MEDIA",
+          "provenance": "Constructed test fixture; no recording exists"
+        }
+      ],
+      "access_scope": [
+        {
+          "source_id": "pov",
+          "window_ms": [
+            0,
+            1000
+          ],
+          "source_cutoff_ms": 1000,
+          "modalities": [
+            "text"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "initial",
+          "source_id": "pov",
+          "window_ms": [
+            0,
+            500
+          ],
+          "modality": "text",
+          "available_at_ms": 500,
+          "content": "SYNTHETIC: signal is visible; route feasibility remains unknown."
+        },
+        {
+          "evidence_id": "additional",
+          "source_id": "pov",
+          "window_ms": [
+            500,
+            1000
+          ],
+          "modality": "text",
+          "available_at_ms": 1000,
+          "content": "SYNTHETIC: the relevant route remains blocked in this made-up interval."
+        }
+      ],
+      "initial_evidence_ids": [
+        "initial"
+      ],
+      "corrections": {
+        "B": [
+          {
+            "reviewer_type": "human",
+            "reviewer_id": "SYNTHETIC-annotator",
+            "text": "SYNTHETIC correction: signal visible, route unknown.",
+            "evidence_ids": [
+              "initial"
+            ]
+          }
+        ],
+        "C": [
+          {
+            "reviewer_type": "human",
+            "reviewer_id": "SYNTHETIC-annotator",
+            "text": "SYNTHETIC mapping: only one source and one signal; no replay knowledge.",
+            "evidence_ids": [
+              "initial"
+            ]
+          }
+        ]
+      },
+      "fixed_judgment": {
+        "accepted_by_type": "human",
+        "accepted_by": "SYNTHETIC-annotator",
+        "judgment": {
+          "decision": "Compare retaining the current task with transfer conditional on route feasibility.",
+          "uncertainty": "Route unknown.",
+          "blame": "unsupported"
+        }
+      },
+      "extra_information": [
+        {
+          "classification": "EXTRA_INFORMATION_EXCLUDED",
+          "text": "SYNTHETIC later outcome, deliberately excluded from all task packages."
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "codex-A-static",
+      "host": "codex",
+      "condition": "A",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "antigravity-A-static",
+      "host": "antigravity",
+      "condition": "A",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "claude-code-A-static",
+      "host": "claude-code",
+      "condition": "A",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "generic-A-static",
+      "host": "generic",
+      "condition": "A",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "api-A-static",
+      "host": "api",
+      "condition": "A",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "codex-B-static",
+      "host": "codex",
+      "condition": "B",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "antigravity-B-static",
+      "host": "antigravity",
+      "condition": "B",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "claude-code-B-static",
+      "host": "claude-code",
+      "condition": "B",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "generic-B-static",
+      "host": "generic",
+      "condition": "B",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "api-B-static",
+      "host": "api",
+      "condition": "B",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "codex-C-static",
+      "host": "codex",
+      "condition": "C",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "antigravity-C-static",
+      "host": "antigravity",
+      "condition": "C",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "claude-code-C-static",
+      "host": "claude-code",
+      "condition": "C",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "generic-C-static",
+      "host": "generic",
+      "condition": "C",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "api-C-static",
+      "host": "api",
+      "condition": "C",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "codex-D-static",
+      "host": "codex",
+      "condition": "D",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "antigravity-D-static",
+      "host": "antigravity",
+      "condition": "D",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "claude-code-D-static",
+      "host": "claude-code",
+      "condition": "D",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "generic-D-static",
+      "host": "generic",
+      "condition": "D",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "api-D-static",
+      "host": "api",
+      "condition": "D",
+      "mode": "static",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "codex-A-active",
+      "host": "codex",
+      "condition": "A",
+      "mode": "active",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      }
+    },
+    {
+      "plan_id": "codex-A-final",
+      "host": "codex",
+      "condition": "A",
+      "mode": "static_same_final",
+      "repetition": 1,
+      "target_model": "UNKNOWN",
+      "capability_scope": {
+        "modalities": [
+          "text"
+        ],
+        "tools": [
+          "local-json"
+        ]
+      },
+      "budget": {
+        "tool_rounds": 3
+      },
+      "active_plan_id": "codex-A-active"
+    }
+  ]
+}

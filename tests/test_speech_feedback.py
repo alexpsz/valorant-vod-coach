@@ -72,16 +72,17 @@ class SpeechFeedbackTests(unittest.TestCase):
                 self.assertEqual(report["participants"][0]["effective_references"], 0)
                 self.assertEqual(report["totals"]["automatic_candidates"], 0)
 
-    def test_mixed_cluster_anchors_are_not_effective(self):
+    def test_mixed_cluster_keeps_individual_anchors_but_ambiguous_targets_stay_unknown(self):
         rows = [segment("s1", cluster_id="mixed"), segment("s2", cluster_id="mixed"), segment("s3")]
         events = [confirm(rows[0]), confirm(rows[1], "a2", "ally-02")]
         report = voice_feedback(rows, events, PEOPLE, mapping(rows, events))
         self.assertEqual(report["totals"]["human_confirmed_segments"], 2)
-        self.assertEqual(report["totals"]["effective_references"], 0)
+        self.assertEqual(report["totals"]["effective_references"], 2)
         self.assertEqual(report["totals"]["automatic_candidates"], 0)
         for person, sid in zip(report["participants"], ["s1", "s2"]):
-            self.assertEqual(person["reference_blockers"],
-                             [{"code": "MIXED_CLUSTER", "count": 1, "segment_ids": [sid]}])
+            self.assertEqual(person["reference_blockers"], [])
+            self.assertEqual(person["effective_references"], 1)
+            self.assertEqual(person["reference_segment_ids"], [sid])
             self.assertEqual(person["human_confirmed_segments"], 1)
 
     def test_state_partition_does_not_count_game_voice_or_conflict_as_unknown(self):
@@ -195,13 +196,14 @@ class SpeechFeedbackTests(unittest.TestCase):
         report = voice_feedback(rows, events, PEOPLE, mapping(rows, events))
         self.assertEqual(report["participants"][0]["reference_blockers"], [])
 
-    def test_reclustered_anchor_uses_resolved_segment_id_for_blocker(self):
+    def test_reclustered_anchor_remains_effective_with_resolved_segment_id(self):
         rows = [segment("s1"), segment("s2", cluster_id="mixed")]
         events = [confirm(rows[0]), confirm(rows[1], "a2", "ally-02")]
         rows[0].update(segment_id="resegmented-s1", cluster_id="mixed")
         report = voice_feedback(rows, events, PEOPLE, mapping(rows, events))
-        self.assertEqual(report["participants"][0]["reference_blockers"],
-                         [{"code": "MIXED_CLUSTER", "count": 1, "segment_ids": ["resegmented-s1"]}])
+        self.assertEqual(report["participants"][0]["reference_blockers"], [])
+        self.assertEqual(report["participants"][0]["effective_references"], 1)
+        self.assertEqual(report["participants"][0]["reference_segment_ids"], ["resegmented-s1"])
 
     def test_legacy_missing_binding_and_conflicting_review_are_explained(self):
         rows = [segment("s1"), segment("s2")]
@@ -212,7 +214,7 @@ class SpeechFeedbackTests(unittest.TestCase):
         reasons = {b["code"]: b["segment_ids"] for b in report["participants"][0]["reference_blockers"]}
         self.assertEqual(reasons["REFERENCE_BINDING_MISSING"], ["s1"])
         self.assertEqual(reasons["CONFLICTING_ANNOTATIONS"], ["s2"])
-        self.assertEqual(reasons["MIXED_CLUSTER"], ["s2"])
+        self.assertNotIn("MIXED_CLUSTER", reasons)
 
 
 if __name__ == "__main__":

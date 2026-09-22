@@ -36,16 +36,24 @@ test('counts and scores retain uncertainty and do not manufacture probabilities'
   draft.speaker_map={assignments:[{segment_id:'s1',top1:{participant_id:'ally-01',similarity:.918},top2:{participant_id:'ally-02',similarity:.701},margin:.217}]};
   draft.last_annotation_impact={added_candidates:0,withdrawn_candidates:1,reassigned_candidates:0,from_revision:6,to_revision:7,changes:[{segment_id:'s1',change_type:'CONFIRMED_CANDIDATE',from_state:'INFERRED_FROM_USER_ANCHOR',to_state:'USER_CONFIRMED_ANCHOR'}]};
   const html=ui.feedback(draft)+ui.matching(draft,'s1');
-  assert.match(html,/有效参考/);assert.match(html,/预测可靠性未校准/);assert.match(html,/0\.9180/);assert.match(html,/0\.7010/);assert.doesNotMatch(html,/91\.8%/);assert.match(html,/已人工确认，移出候选/);
+  assert.match(html,/有效参考/);assert.match(html,/自动分组混入别人不会使参考失效/);assert.match(html,/预测可靠性未校准/);assert.match(html,/0\.9180/);assert.match(html,/0\.7010/);assert.doesNotMatch(html,/91\.8%/);assert.match(html,/已人工确认，移出候选/);
 });
 
-test('reference blockers explain mixed automatic groups without blaming human labels',()=>{
+test('legacy group blockers explain refresh without blaming human labels',()=>{
   const {ui,draft}=setup();
   draft.voice_feedback={participants:[{participant_id:'ally-01',human_confirmed_segments:3,effective_references:0,automatic_candidates:0,candidate_segment_ids:[],reference_blockers:[{code:'MIXED_CLUSTER',count:3,segment_ids:['s1']}]}]};
   const html=ui.feedback(draft);
-  assert.match(html,/自动声音分组混入了不同身份，暂未用于自动匹配；人工确认仍保留/);
+  assert.match(html,/旧分组规则曾暂停匹配；刷新后按单段人工参考重新计算/);
   assert.match(html,/data-voice-blockers="ally-01"/);assert.match(html,/查看相关确认片段/);
   assert.doesNotMatch(html,/标注错误|请继续补标|准确率：0/);
+});
+
+test('enabled references with no matching candidate are not displayed as invalid',()=>{
+  const {ui,draft}=setup();
+  draft.voice_feedback={participants:[{participant_id:'ally-01',human_confirmed_segments:3,effective_references:3,automatic_candidates:0,candidate_segment_ids:[],reference_blockers:[]}]};
+  const html=ui.feedback(draft);
+  assert.match(html,/声音参考已启用；当前没有达到候选条件的未确认片段/);
+  assert.doesNotMatch(html,/旧分组规则曾暂停匹配|data-reference-blocker/);
 });
 
 test('reopening a timing check preserves its escaped note',()=>{

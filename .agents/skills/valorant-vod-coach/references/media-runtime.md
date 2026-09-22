@@ -73,6 +73,25 @@ Technical metadata can be `PASS` while the overall run remains
 always `semantic_role.status: UNVERIFIED`; a title such as “Game + voice” does
 not identify a speaker or prove which calls the player heard.
 
+## Generation identity for all visual producers
+
+New coarse, native and dense ledgers include `producer_identity` with schema
+`valorant-media-producer-identity.v1`. The shared `media_provenance.py` helper
+records the source stat and canonical manifest/track-map identity, generating
+script and helper hashes, selected FFmpeg/ffprobe executable paths and version
+lines, executable size/mtime, and the actual extraction configuration. An
+overall canonical JSON digest binds the identity fields. Native and coarse
+producers record the absolute stream index corresponding to their existing
+`0:v:0` selector. The source, code and executable identities are checked again
+before publication, without hashing the source VOD or launching extra tools.
+
+These stamps describe new generation only. Do not attach current stamps to
+historical unstamped ledgers. The shared analysis runtime rejects unstamped
+evidence by default; its explicit legacy-import mode retains unavailable
+generation provenance and permits only `UNVERIFIED` dependent claims. Reuse of
+stamped output must still check source, code, tools, configuration and artifact
+hashes. A valid stamp does not establish interpretation or coaching quality.
+
 ## Stage 2: one-second navigation index
 
 This stage belongs to Agent B when consuming player-prepared inputs. Preparation
@@ -91,32 +110,95 @@ from FFmpeg `showinfo`, and hashes the derivative. It emits
 `coarse-index.jsonl` plus `coarse-frames/` only after frame/PTS counts match,
 PTS are strictly increasing, and the source identity is unchanged.
 
+The producer also reads `track-map.json` beside the source manifest to record the
+actual first video stream. Use `--track-map` when that accepted map lives
+elsewhere. This does not change the navigation sampling algorithm.
+
 Every row is `evidence_scope: LOCATOR_ONLY`. The JPEG is useful for finding a
 round, death, score change, or candidate window. It is not valid evidence for
 moving while firing, first-shot order, counter-strafe timing, target switching,
 or any other sub-second conclusion. The requested one-second time is a locator;
 the separately recorded `actual_pts_ms` is the observed source frame timestamp.
 
-## Ordinary 4/8 FPS causal windows: integration boundary
+## Ordinary 4/8 FPS causal windows
 
-The coaching profile calls for ordinary dense causal windows, often longer than
-five seconds. The checked-in `extract_evidence.py` CLI below implements bounded
-native frames, not a selectable 4/8 FPS long-window adapter. Historical run-local
-`dense-4fps` artifacts do not establish a reusable checked-in implementation.
+`scripts/extract_dense_evidence.py` is the shared local extractor for manually
+started Agents and optional API harnesses. It selects one real source frame per
+half-open 250 ms (4 FPS) or 125 ms (8 FPS) bucket, anchored at each requested
+window start. It never duplicates or interpolates frames to fill a missing
+bucket. Each window may be up to 180 seconds; one invocation is limited to 12
+events, 600 seconds total and 4800 requested frames. A smaller explicit
+`max_frames` budget is enforced before decoding. Exceeding any limit is a HOLD;
+the extractor never reduces sampling or truncates a causal window silently.
 
-Before a new dense extraction, identify and inspect the actual local helper or
-implement the bounded missing adapter within the authorized analysis task. It must
-preserve source identity, explicit video/audio stream selection, requested windows,
-actual PTS, configuration/tool identity and output integrity under `work/vod-runs`.
-Verify its relevant sampling and boundary behavior before accepting new evidence.
-If that path is unavailable, report this integration gap and limit affected claims;
-do not label the profile request as executed or treat a locator as dense evidence.
-Existing dense evidence can be reused only after its own provenance and coverage
-are checked. No media upload or dependency download is implied.
+Create a request under the ignored run directory:
 
-Do not squeeze a long causal phase into the native extractor's five-second limit,
-or decode a long phase natively to imitate 4/8 FPS. The native limits below apply
-to sub-second mechanics questions; ordinary causal coverage has a different purpose.
+```json
+{
+  "schema_version": "valorant-vod-dense-evidence-request.v1",
+  "source_id": "vod-example",
+  "video_stream_index": 0,
+  "sampling_fps": 4,
+  "include_audio": false,
+  "max_frames": 120,
+  "max_width": 1280,
+  "image_format": "jpeg",
+  "jpeg_quality": 2,
+  "events": [{
+    "event_id": "R07-causal-phase",
+    "round_id": "R07",
+    "window_start_ms": 397000,
+    "window_end_ms": 427000,
+    "reason": "inspect initiating information, contact and causal continuation"
+  }]
+}
+```
+
+Run it with the same explicit runtime arguments as other media commands:
+
+```powershell
+python .agents\skills\valorant-vod-coach\scripts\extract_dense_evidence.py `
+  --project-root . `
+  --source-manifest 'work\vod-runs\vod-example\source-manifest.json' `
+  --track-map 'work\vod-runs\vod-example\track-map.json' `
+  --request 'work\vod-runs\vod-example\dense-request.json' `
+  --output-dir 'work\vod-runs\vod-example\causal-01'
+```
+
+`video_stream_index` is the absolute ffprobe stream index, never an inferred
+default track. The accepted source manifest and complete ffprobe track map are
+required. Input seeking uses elapsed source time while `-copyts` preserves the
+container PTS origin, including nonzero starts. Independent ffprobe decoding
+enumerates actual integer frame PTS in the requested window; a rational reference
+selector and FFmpeg's own PTS selector must agree exactly, with no missing
+sampling bucket, before evidence can be published. Both decoders are bounded to
+the requested interval plus a short seek/reorder margin and a per-process timeout.
+
+Successful output is `dense-event-windows.jsonl` using the existing
+`valorant-vod-evidence-window.v1` row shape, plus
+`evidence-dense/<event-id>/frame-*.jpg` (or PNG). Rows include explicit stream,
+source fingerprint, source origin, request/track-map/manifest/script/helper/tool
+identities, sampling policy and independent coverage result. Each asset records
+an evidence ID, SHA-256, actual integer PTS with time base, actual source
+milliseconds, requested bucket time, source/output dimensions and encoding.
+Defaults are JPEG quality 2 and width at most 1280, without upscaling. Set
+`max_width: null` to retain source dimensions, and `image_format: "png"` to avoid
+JPEG loss. Resizing and lossy encoding remain explicit evidence limitations;
+4/8 FPS causal frames never become native-frame mechanics evidence.
+
+The source stays outside the project and its size, mtime, device and inode must
+match the manifest before and after decoding. Outputs publish exclusively;
+existing outputs or locks return `HOLD_OUTPUT_EXISTS`. There is no automatic
+cache reuse: consumers must verify the recorded extraction fingerprint and
+asset hashes before reusing old evidence. A failed window prevents publication
+of the whole requested ledger. Audio remains separately prepared and
+`include_audio: true` returns `HOLD_AUDIO_EVIDENCE_UNIMPLEMENTED`.
+
+Synthetic CFR, VFR, reordered-frame, nonzero-origin and explicit second-stream
+checks live in `tests/test_dense_evidence.py`. They establish mechanical sampling
+behavior only, not gameplay quality or corpus acceptance. Use the native
+extractor below for decisive sub-second ordering; do not shorten a longer causal
+phase merely to fit its five-second mechanics limit.
 
 ## Stage 3: actual-PTS native visual evidence
 
@@ -164,6 +246,21 @@ is too sparse to establish continuity. A one-second 60 FPS window containing
 only two frames is always `HOLD_NATIVE_EVIDENCE_EXTRACTION`, even if both tools
 return the same two timestamps.
 
+The independent ffprobe PTS reference reads a bounded one-second decoder tail
+to include reordered B-frames, then filters back to the exact requested window.
+That extra read does not expand the registered evidence or native-frame budget.
+An unresolved sequence mismatch remains HOLD; the margin is not proof of coverage.
+
+Native windows use the same half-open `[start_ms, end_ms)` interval as evidence
+packets: the frame exactly at the end belongs to the next window. FFmpeg `trim`
+preserves input timestamps and excludes that endpoint; input `-t` also bounds
+reading to the requested window plus the seek lookback. Input `-ss` is computed
+relative to the recorded container origin, while filtering and `showinfo` stay
+in the absolute PTS domain. The one-millisecond reference matching tolerance
+does not authorize publishing a frame outside the requested interval. See the
+[FFmpeg trim contract](https://ffmpeg.org/ffmpeg-filters.html#trim) and
+[input duration options](https://ffmpeg.org/ffmpeg.html#Main-options).
+
 If ffprobe cannot establish a reliable frame-PTS reference, the extractor writes
 no ledger or evidence. Final paths are published exclusively: existing evidence
 is never replaced. The source must remain outside the project repository, while
@@ -210,6 +307,7 @@ event alignment. Actual full navigation, dual clocks and causal windows stay in 
 | `HOLD_COARSE_INDEX_*` | Input, frame/PTS alignment, or extraction failed. | No locator index |
 | `HOLD_EVIDENCE_REQUEST` | Request/source/track identity or bounds are invalid. | No evidence |
 | `HOLD_NATIVE_EVIDENCE_EXTRACTION` | Native dimensions, PTS coverage/boundaries/gaps, frame count, independent reference, or extraction failed. | No evidence |
+| `HOLD_DENSE_EVIDENCE_EXTRACTION` | Dense sampling buckets, exact reference PTS, dimensions, source integrity, or extraction failed. | No dense ledger or evidence |
 | `HOLD_AUDIO_EVIDENCE_UNIMPLEMENTED` | Audio was requested before calibrated support exists. | No evidence |
 | `HOLD_OUTPUT_EXISTS` | A prior derivative would be overwritten. | Existing data left untouched |
 

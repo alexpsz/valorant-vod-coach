@@ -52,6 +52,17 @@ when a script returns `REPORT_READY`.
 
 ### Prepared input: stage A ends before analysis
 
+Manual harness execution is the primary product route. The host-neutral
+`python -m valorant_analysis` CLI records a separate run bound to the frozen
+preparation and common analysis rules. It supplies evidence/phase checks, not
+automatic perception. Use the checked-in 4/8 FPS dense extractor for ordinary
+causal windows. See project `docs/harness-guide.md` for commands; keep actual
+viewing, interpretation and final content review as explicit Agent work.
+
+The optional API case route is an explicitly narrowed experiment using the same
+media and evidence contract. Its model output/structural state does not advance
+the full-review release levels or authorize publication.
+
 When a player submits a frozen `analysis-handoff.json`, first follow
 [prepared-handoff.md](prepared-handoff.md) and run the canonical read-only handoff
 validator. Reuse the exact map/roster/side declarations, audio artifacts and

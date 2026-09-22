@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
 import capability_gate
+import media_provenance
 
 
 SCHEMA_ROW = "valorant-vod-coarse-index-row.v1"
@@ -176,6 +177,7 @@ def build_index(
     output_dir: str | os.PathLike[str],
     *,
     project_root: Optional[str | os.PathLike[str]] = None,
+    track_map_path: Optional[str | os.PathLike[str]] = None,
     ffmpeg_path: Optional[str] = None,
     ffprobe_path: Optional[str] = None,
     interval_ms: int = 1000,
@@ -225,7 +227,9 @@ def build_index(
         source_id = source_record.get("source_id")
         if not isinstance(source_id, str) or not source_id:
             raise CoarseIndexError("Source manifest has no source_id")
-    except (OSError, CoarseIndexError) as exc:
+        track_map = _load_json(Path(track_map_path) if track_map_path is not None else manifest_path.parent / "track-map.json")
+        video_stream_index = media_provenance.first_video_stream(track_map)
+    except (OSError, CoarseIndexError, media_provenance.ProvenanceError) as exc:
         return {"schema_version": SCHEMA_RESULT, "status": STATUS_HOLD_INPUT, "output_written": False, "detail": str(exc)}
 
     output = Path(output_dir).expanduser().absolute()
@@ -245,6 +249,14 @@ def build_index(
     published_frames = False
     try:
         before = source.stat()
+        producer_identity = media_provenance.build_identity(
+            producer="coarse", script_path=Path(__file__),
+            helper_paths=[Path(capability_gate.__file__), Path(media_provenance.__file__)],
+            manifest=manifest, track_map=track_map, runtime=runtime,
+            extraction_config={"source_start_ms": start_ms, "video_stream_index": video_stream_index,
+                               "video_stream_selector": "0:v:0", "interval_ms": interval_ms,
+                               "width": width, "image_format": "jpeg", "jpeg_quality": 3,
+                               "sampling_method": "ELAPSED_INTERVAL_FROM_PREVIOUS_SELECTED_FRAME"})
         pts_values = _run_coarse_extraction(
             Path(runtime["tools"]["ffmpeg"]["selected_path"]),
             source,
@@ -279,6 +291,10 @@ def build_index(
                 {
                     "schema_version": SCHEMA_ROW,
                     "source_id": source_id,
+                    "source_start_ms": start_ms,
+                    "video_stream_index": video_stream_index,
+                    "source_fingerprint": producer_identity["source_fingerprint"],
+                    "producer_identity": producer_identity,
                     "ordinal": ordinal,
                     "locator": {
                         "requested_ms": ordinal * interval_ms,
@@ -300,6 +316,7 @@ def build_index(
                     ),
                 }
             )
+        media_provenance.assert_unchanged(producer_identity, Path(__file__).parent)
         os.replace(staging, frames_dir)
         published_frames = True
         _write_jsonl_atomic(index_path, rows)
@@ -313,7 +330,7 @@ def build_index(
             "frames_dir": str(frames_dir),
             "evidence_scope": "LOCATOR_ONLY",
         }
-    except (OSError, CoarseIndexError) as exc:
+    except (OSError, CoarseIndexError, media_provenance.ProvenanceError) as exc:
         if published_frames and frames_dir.exists():
             shutil.rmtree(frames_dir)
         return {
@@ -330,6 +347,7 @@ def build_index(
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Build a locator-only VOD index.")
     parser.add_argument("--source-manifest", required=True)
+    parser.add_argument("--track-map", help="Defaults to track-map.json beside the source manifest")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--project-root")
     parser.add_argument("--ffmpeg")
@@ -346,6 +364,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         args.source_manifest,
         args.output_dir,
         project_root=args.project_root,
+        track_map_path=args.track_map,
         ffmpeg_path=args.ffmpeg,
         ffprobe_path=args.ffprobe,
         interval_ms=args.interval_ms,

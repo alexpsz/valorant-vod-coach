@@ -1,4 +1,4 @@
-"""Loopback-only local application. No upload endpoint and no Agent dispatch."""
+"""Loopback preparation and explicitly started API case experiments."""
 from __future__ import annotations
 
 import hmac
@@ -50,9 +50,12 @@ class LocalServer(ThreadingHTTPServer):
         self.store = PrepStore(self.root, config)
         self.token = secrets.token_urlsafe(32)
         self.cached_capabilities = None
+        from valorant_analysis.jobs import AnalysisJobs
+        self.analysis_jobs = AnalysisJobs(self.root, {k: (config or {}).get(k) for k in ("ffmpeg", "ffprobe")})
         super().__init__(address, Handler)
 
     def server_close(self):
+        self.analysis_jobs.close()
         super().server_close()
         self.store.close()
 
@@ -168,6 +171,13 @@ class Handler(BaseHTTPRequestHandler):
                     "catalog": catalog(), "capabilities": self.server.capabilities(), "drafts": store.list_drafts()})
             if len(parts) == 3 and parts[:2] == ["api", "drafts"]:
                 return self._json(store.get(parts[2]))
+            if path == "/api/analysis/profiles":
+                from valorant_analysis.case_api import public_profiles
+                return self._json({"profiles": public_profiles(self.server.root)})
+            if len(parts) == 4 and parts[:3] == ["api", "analysis", "jobs"]:
+                return self._json(self.server.analysis_jobs.get(parts[3]))
+            if len(parts) == 5 and parts[:3] == ["api", "analysis", "jobs"] and parts[4] == "report":
+                return self._file(self.server.analysis_jobs.report(parts[3]), "text/html; charset=utf-8")
             if len(parts) == 3 and parts[0] in ("media", "clips"):
                 d = store.get(parts[1])
                 if parts[0] == "media":
@@ -186,6 +196,32 @@ class Handler(BaseHTTPRequestHandler):
                 raise PrepError("NOT_FOUND", "页面不存在。", 404)
             return self._file(file)
         body = self._body()
+        if self.command == "POST" and path == "/api/analysis/probe":
+            from valorant_analysis.case_api import probe_profile
+            if body.get("approve_probe") is not True:
+                raise PrepError("PROBE_CONSENT_REQUIRED", "此操作发送两张合成测试图，可能产生一次调用费用；请确认。", 403)
+            return self._json(probe_profile(self.server.root, body.get("profile_id"), allow_cloud=body.get("allow_cloud") is True))
+        if self.command == "POST" and path == "/api/analysis/prepare":
+            draft = store.get(body.get("draft_id"))
+            submission = next((s for s in draft["submissions"] if s["submission_id"] == body.get("submission_id")), None)
+            if not submission:
+                raise PrepError("SUBMISSION_NOT_FOUND", "请选择已冻结的本次资料。", 404)
+            params = {k: body.get(k) for k in ("profile_id", "start_ms", "end_ms", "video_stream_index")}
+            params["sampling_fps"] = body.get("sampling_fps", 4)
+            return self._json(self.server.analysis_jobs.prepare(submission["handoff_path"], submission["submission_id"], params), 202)
+        if self.command == "POST" and path == "/api/analysis/list":
+            draft = store.get(body.get("draft_id"))
+            sid = body.get("submission_id")
+            if not any(s["submission_id"] == sid for s in draft["submissions"]):
+                raise PrepError("SUBMISSION_NOT_FOUND", "资料版本不存在。", 404)
+            return self._json({"jobs": self.server.analysis_jobs.list_for(sid)})
+        if self.command == "POST" and len(parts) == 5 and parts[:3] == ["api", "analysis", "jobs"]:
+            if parts[4] == "cancel":
+                return self._json(self.server.analysis_jobs.cancel(parts[3]))
+            if parts[4] == "execute":
+                consent = {"plan_sha256": body.get("plan_sha256"), "approve_transfer": body.get("approve_transfer") is True,
+                           "allow_cloud": body.get("allow_cloud") is True}
+                return self._json(self.server.analysis_jobs.execute(parts[3], consent), 202)
         if self.command == "POST" and path == "/api/browse-files":
             return self._json(browse_files(body.get("path")))
         if self.command == "POST" and path == "/api/pick-file":
@@ -226,8 +262,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": {"code": exc.code, "message": exc.message}}, exc.status)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
-        except Exception as exc:
-            self._json({"error": {"code": "LOCAL_OPERATION_FAILED", "message": "本地操作未完成，资料未标记成功。", "detail": str(exc)}}, 500)
+        except Exception:
+            self._json({"error": {"code": "LOCAL_OPERATION_FAILED", "message": "本地操作未完成，资料未标记成功。"}}, 500)
 
     def _handle(self):
         # Closing the in-page browser aborts its outstanding directory request.

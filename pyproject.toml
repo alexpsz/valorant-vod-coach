@@ -11,9 +11,10 @@ dependencies = []
 
 [project.scripts]
 valorant-prep = "valorant_prep.__main__:main"
+valorant-analysis = "valorant_analysis.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["valorant_prep*"]
+include = ["valorant_prep*", "valorant_analysis*"]
 
 [tool.setuptools.package-data]
 valorant_prep = ["web/*"]

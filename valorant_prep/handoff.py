@@ -216,14 +216,16 @@ def freeze_handoff(project_root: Path, run_dir: Path, draft: dict):
         "user_context": draft["context"].get("focus", ""),
         "requested_output": draft["context"].get("requested_output", "AUTO"),
         "execution_mode": "MANUAL_AGENT_HANDOFF", "analysis_status": "NOT_STARTED",
-        "prompt_template_version": "manual-agent-handoff.v1.1", "source_media_upload": False,
+        "prompt_template_version": "manual-agent-handoff.v1.3", "source_media_upload": False,
         "external_publication": False,
     }
     template = (project_root / "docs/design/templates/agent-analysis-handoff.prompt.md").read_text(encoding="utf-8")
     prompt = template.split("\n---", 1)[1].lstrip("\r\n")
     variables = {"PROJECT_ROOT": str(project_root), "SKILL_ENTRY": manifest["skill_entry"],
                  "HANDOFF_PATH": str(final / "analysis-handoff.json"), "SUBMISSION_ID": submission_id,
-                 "HANDOFF_REVISION": str(draft["revision"]), "OUTPUT_DIR": str(run_dir / "analysis" / submission_id)}
+                 "HANDOFF_REVISION": str(draft["revision"]), "OUTPUT_DIR": str(run_dir / "analysis" / submission_id),
+                 "START_COMMAND_JSON": json.dumps(["python", "-m", "valorant_analysis", "start", "--handoff",
+                                                  str(final / "analysis-handoff.json"), "--harness", "generic"], ensure_ascii=False)}
     for name, value in variables.items():
         prompt = prompt.replace("{{" + name + "}}", value)
     if "{{" in prompt:
@@ -251,6 +253,9 @@ def submission_response(directory: Path):
     m = json.loads((directory / "analysis-handoff.json").read_text(encoding="utf-8"))
     return {k: m[k] for k in ("submission_id", "revision", "preparation_status", "analysis_status")} | {
         "project_root": m["project_root"], "handoff_path": str(directory / "analysis-handoff.json"), "directory": str(directory),
+        "source_options": [{"source_id": s["source_id"], "role": s["role"], "duration_ms": s.get("duration_ms"),
+                            "video_streams": [t["index"] for t in s["streams"] if t.get("codec_type") == "video"]}
+                           for s in m["sources"]],
         "prompt": (directory / "agent-prompt.md").read_text(encoding="utf-8"),
         "summary": (directory / "handoff-summary.md").read_text(encoding="utf-8")}
 

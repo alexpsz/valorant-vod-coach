@@ -1,0 +1,69 @@
+{
+  "records": [
+    {
+      "record_id": "synthetic-followup",
+      "material_kind": "SYNTHETIC",
+      "match_id": "synthetic-followup-match",
+      "player_id": "synthetic-player",
+      "training_action_id": "conditional-transfer",
+      "period": "after",
+      "applicability": "SYNTHETIC visible signal and route decision opportunity",
+      "eligibility_rule": "SYNTHETIC each distinct eligible signal/decision event, not kills",
+      "reviewer_type": "human",
+      "reviewer_id": "SYNTHETIC-reviewer",
+      "evidence_reference": "SYNTHETIC-NO-RECORDING",
+      "eligible_opportunities": 3,
+      "successful_actions": 2,
+      "misapplications": 1,
+      "observable_metrics": "SYNTHETIC: signal-to-conditional-action delay in milliseconds; unknown timings remain UNKNOWN.",
+      "stop_condition": "SYNTHETIC: stop or revise if the action is misapplied or route applicability cannot be established; no causal effectiveness claim.",
+      "opportunities": [
+        {
+          "opportunity_id": "synthetic-opportunity-1",
+          "source_id": "synthetic-followup-source",
+          "window_ms": [
+            0,
+            1000
+          ],
+          "evidence_reference": "SYNTHETIC-NO-RECORDING",
+          "eligible": true,
+          "success": true,
+          "misapplication": false,
+          "observed_metrics": {
+            "signal_to_action_ms": 200
+          }
+        },
+        {
+          "opportunity_id": "synthetic-opportunity-2",
+          "source_id": "synthetic-followup-source",
+          "window_ms": [
+            1000,
+            2000
+          ],
+          "evidence_reference": "SYNTHETIC-NO-RECORDING",
+          "eligible": true,
+          "success": true,
+          "misapplication": false,
+          "observed_metrics": {
+            "signal_to_action_ms": 300
+          }
+        },
+        {
+          "opportunity_id": "synthetic-opportunity-3",
+          "source_id": "synthetic-followup-source",
+          "window_ms": [
+            2000,
+            3000
+          ],
+          "evidence_reference": "SYNTHETIC-NO-RECORDING",
+          "eligible": true,
+          "success": false,
+          "misapplication": true,
+          "observed_metrics": {
+            "signal_to_action_ms": "UNKNOWN"
+          }
+        }
+      ]
+    }
+  ]
+}
