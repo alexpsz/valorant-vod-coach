@@ -16,6 +16,8 @@ jobs:
           python-version: '3.12'
       - name: Check public file boundary
         run: python scripts/check-public-tree.py
+      - name: Install image test dependency
+        run: python -m pip install "Pillow==12.3.0"
       - name: Test preparation and coaching contracts
         shell: pwsh
         run: |
