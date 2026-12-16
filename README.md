@@ -58,4 +58,14 @@ python -X utf8 -m valorant_prep serve --open
 
 资料准备在本地进行；外部 AI 工具可能向其模型服务发送画面或文字，取决于你的选择、授权和工具设置。不要在公开 Issues 中上传原声、完整转写、私人报告或含个人路径的日志。
 
+## 许可
+
+本仓库代码以 [MIT 许可](LICENSE) 发布。可选音频功能下载的模型和依赖各有自己的条款，不随本仓库授权：
+
+- [pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1)：CC BY 4.0，下载前须在 Hugging Face 接受访问条件；再分发或发表结果时按其要求署名。
+- [faster-whisper large-v3](https://huggingface.co/Systran/faster-whisper-large-v3)：MIT。
+- pyannote.audio、faster-whisper、PyTorch 等 Python 依赖按各自的许可使用。
+
+打包或再分发前请重新核对这些条款。
+
 非 Riot Games 官方项目，未声称获得其认可。仅用于赛后复盘。
